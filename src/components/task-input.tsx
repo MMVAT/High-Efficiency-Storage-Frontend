@@ -16,7 +16,7 @@ export function CopyText({text, label}: {text:string;label?:string}) {
   const [error, setError] = useState(false)
   return <button type="button" className="copy-button" title={text} aria-label={label || t('复制路径', 'Copy path')} onClick={async () => {try {await navigator.clipboard.writeText(text); setCopied(true); setError(false); setTimeout(()=>setCopied(false),1800)} catch {setError(true)}}}>{copied ? <Check size={13}/> : <Copy size={13}/>}<span>{error ? t('请手动复制', 'Copy manually') : copied ? t('已复制', 'Copied') : label}</span></button>
 }
-export function TaskInput({kind, onSubmitted, onPreview}: {kind:Kind;onSubmitted:(task:Task)=>void;onPreview:(url?:string)=>void}) {
+export function TaskInput({kind, onSubmitted, onPreview, codecVersion, downstreamConfigured}: {kind:Kind;codecVersion?:number;downstreamConfigured?:boolean;onSubmitted:(task:Task)=>void;onPreview:(url?:string)=>void}) {
   const { t } = useI18n()
   const { enabled } = useWorkspaceMotion()
   const { user } = useAuth()
@@ -64,11 +64,11 @@ export function TaskInput({kind, onSubmitted, onPreview}: {kind:Kind;onSubmitted
       <label className="field-label" htmlFor="manifest">{t('服务器清单路径', 'Server manifest path')}</label><textarea id="manifest" required value={manifest} onChange={e=>setManifest(e.target.value)} placeholder="/path/to/slide_manifest.csv" spellCheck={false} rows={4}/>
       <p className="input-hint">{t('支持 Patch 文件清单，或包含原始 WSI 路径与坐标的 CSV 清单。', 'Use a patch file list, or a manifest CSV containing the source WSI path and coordinates.')}</p>
       <details className="input-source-roots"><summary>{t('我的可用数据目录', 'My source directories')}</summary>{user?.allowed_roots?.length ? user.allowed_roots.map(root => <code key={root}>{root}</code>) : <p>{t('WSI 数据目录由管理员配置。', 'Ask your administrator to configure WSI source directories.')}</p>}<a href="#/account">{t('账户与数据保护', 'Account & data protection')}</a></details>
-      <label className="field-label" htmlFor="patch-limit">{t('下游分析 Patch 上限', 'Patch limit for downstream analysis')}</label><Input id="patch-limit" type="number" min="0" step="1" required value={maxPatches} onChange={e=>setMaxPatches(e.target.value)}/><p className="input-hint">{t('均匀采样送入 TransMIL；0 表示全部。重建始终处理整个清单。', 'Patches are sampled evenly for TransMIL; 0 uses all patches. Reconstruction always processes the full manifest.')}</p>
+      {downstreamConfigured !== false && <><label className="field-label" htmlFor="patch-limit">{t('下游分析 Patch 上限', 'Patch limit for downstream analysis')}</label><Input id="patch-limit" type="number" min="0" step="1" required value={maxPatches} onChange={e=>setMaxPatches(e.target.value)}/><p className="input-hint">{t('均匀采样送入 TransMIL；0 表示全部。重建始终处理整个清单。', 'Patches are sampled evenly for TransMIL; 0 uses all patches. Reconstruction always processes the full manifest.')}</p></>}
     </>}
     {error && <motion.div className="inline-error" role="alert" initial={enabled ? { opacity: 0, y: -4 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: enabled ? .2 : 0 }}>{errorMessage}</motion.div>}
     <LiquidGlass tone="dark" className={`workspace-run-glass ${submitting || (kind==='patch'?!file:!manifest.trim())?'is-disabled':''}`} refraction={10}><MotionButton type="submit" className="run-button" aria-busy={submitting} whileTap={enabled && !submitting ? { scale: .97 } : undefined} transition={{ duration: enabled ? .15 : 0 }} disabled={submitting || (kind==='patch'?!file:!manifest.trim())}>{submitting ? <LoaderCircle size={14} className="submission-spinner"/> : <Play size={14}/>}<span>{submitting?t('正在提交…', 'Submitting…'):kind==='patch'?t('运行 HistoCodec', 'Run HistoCodec'):t('加入 WSI 队列', 'Add to WSI queue')}</span></MotionButton></LiquidGlass>
-    <p className="input-footnote">V11 Codec <span>·</span> {t('V13 密钥保护', 'V13 key protection')}</p>
+    <p className="input-footnote">{codecVersion && <>V{codecVersion} Codec <span>·</span> </>} {t('V13 密钥保护', 'V13 key protection')}</p>
   </form>
 }
 export function TaskList({kind,tasks,selected,onSelect,onNew,loading}: {kind:Kind;tasks:Task[];selected?:string;onSelect:(id:string)=>void;onNew:()=>void;loading:boolean}) {

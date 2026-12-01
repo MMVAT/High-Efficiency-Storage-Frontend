@@ -7,7 +7,7 @@ export function useTasks(ownerId?: string) {
   const [tasks, setTasks] = useState<Task[]>([])
   const [selected, setSelected] = useState<Partial<Record<Kind, string>>>(() => storedSelection(ownerId))
   const [connectionFailure, setConnectionFailure] = useState<{scope:'list'|'task'; detail:string} | null>(null)
-  const [health, setHealth] = useState<{ok:boolean;model_loaded:boolean}>()
+  const [health, setHealth] = useState<{ok:boolean;model_loaded:boolean;architecture_version?:number;downstream_configured?:boolean}>()
   const [loading, setLoading] = useState(true)
   const selectedRef = useRef(selected); selectedRef.current = selected
   const upsert = useCallback((incoming: Task[]) => setTasks(previous => {
@@ -25,7 +25,7 @@ export function useTasks(ownerId?: string) {
     const controller = new AbortController(); let timer: ReturnType<typeof setTimeout>
     async function refresh() {
       try {
-        const [list, service] = await Promise.all([ownerId ? request<{tasks:Task[]}>('api/tasks?limit=50', {signal:controller.signal}) : Promise.resolve({tasks: [] as Task[]}), request<{ok:boolean;model_loaded:boolean}>('health', {signal:controller.signal})])
+        const [list, service] = await Promise.all([ownerId ? request<{tasks:Task[]}>('api/tasks?limit=50', {signal:controller.signal}) : Promise.resolve({tasks: [] as Task[]}), request<{ok:boolean;model_loaded:boolean;architecture_version?:number;downstream_configured?:boolean}>('health', {signal:controller.signal})])
         if (controller.signal.aborted) return
         upsert(list.tasks); setHealth(service); setConnectionFailure(null)
         setSelected(prev => {

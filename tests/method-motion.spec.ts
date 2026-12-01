@@ -35,7 +35,7 @@ test('reduced motion leaves the complete method readable, with static data flow 
   await flow.scrollIntoViewIfNeeded()
   await expect(flow).toHaveAttribute('data-flow-motion', 'paused')
   await expect(flow.getByText('病理 Patch', { exact: true })).toBeVisible()
-  await expect(flow.getByText('Base + 量化 Latent', { exact: true })).toBeVisible()
+  await expect(flow.getByText('CONCH ViT-B/16', { exact: true })).toBeVisible()
   await expect(flow.getByRole('heading', { name: '图像重建', exact: true })).toBeVisible()
   await expect(flow.getByRole('heading', { name: '语义表征', exact: true })).toBeVisible()
   await expect(page.locator('.method-flow-section')).toContainText('概念数据流')

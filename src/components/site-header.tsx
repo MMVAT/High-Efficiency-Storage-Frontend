@@ -6,11 +6,12 @@ import { useI18n } from '../lib/i18n'
 
 type SiteHeaderProps = {
   route: 'home' | 'patch' | 'wsi' | 'method' | 'login' | 'account' | 'admin'
+  codecVersion?: number
   service: 'online' | 'connecting' | 'retrying'
 }
 
 /** One navigation shell for the landing page, both workbenches, and the method page. */
-export function SiteHeader({ route, service }: SiteHeaderProps) {
+export function SiteHeader({ route, service, codecVersion }: SiteHeaderProps) {
   const { t, language, setLanguage } = useI18n()
   const { user, loading, logout } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState('')
@@ -34,7 +35,7 @@ export function SiteHeader({ route, service }: SiteHeaderProps) {
       <a className="site-brand" href="#/" aria-label={t('HistoCodec Studio 首页','HistoCodec Studio home')}>
         <span className="site-brand-mark" aria-hidden="true"><Layers3 size={23} strokeWidth={1.5} /></span>
         <span className="site-brand-name">HistoCodec <span>Studio</span></span>
-        <span className="site-brand-version">V11</span>
+        {codecVersion && <span className="site-brand-version">V{codecVersion}</span>}
       </a>
 
       <LiquidGlass className="site-nav-glass" refraction={14}>

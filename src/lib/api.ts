@@ -2,7 +2,7 @@ import { translate, getLanguage } from './i18n'
 
 export type Kind = 'patch' | 'wsi'
 export type Task = {
-  id: string; kind: Kind; status: 'queued' | 'running' | 'completed' | 'failed'; stage: string
+  architecture_version?: number; id: string; kind: Kind; status: 'queued' | 'running' | 'completed' | 'failed'; stage: string
   message?: string; progress?: number; processed?: number; total?: number; elapsed_seconds?: number; stage_elapsed_seconds?: number
   filename?: string; manifest?: string; slide_id?: string; created_at?: string | null; updated_at?: string | null
   artifacts: Record<string, string>; metrics?: any; feature?: any; results?: Record<string, string> | null
@@ -105,6 +105,6 @@ export const taskName = (task: Task) => task.filename || task.slide_id || task.m
 export const isActive = (task?: Task) => !!task && (task.status === 'queued' || task.status === 'running')
 export const statusLabels = {queued: '排队中', running: '处理中', completed: '已完成', failed: '处理失败'}
 export const stages: Record<Kind, {key: string; label: string; detail: string}[]> = {
-  patch: [{key: 'input', label: '校验输入', detail: '1024 × 1024 Patch'}, {key: 'loading', label: '加载模型', detail: 'V11 Codec'}, {key: 'encoding', label: '编码压缩', detail: 'Base + Latent'}, {key: 'decoding', label: '图像重建', detail: 'Reconstruction'}, {key: 'analysis', label: '质量与表征', detail: 'Metrics & Features'}],
-  wsi: [{key: 'manifest', label: '读取清单', detail: 'WSI manifest'}, {key: 'loading', label: '加载模型', detail: 'V11 Codec'}, {key: 'reconstructing', label: '逐批重建', detail: 'Whole-slide patches'}, {key: 'exporting', label: '导出切片', detail: 'BigTIFF & Features'}, {key: 'downstream', label: '下游分析', detail: 'TransMIL / PAM50'}]
+  patch: [{key: 'input', label: '校验输入', detail: '1024 × 1024 Patch'}, {key: 'loading', label: '加载模型', detail: 'Codec'}, {key: 'encoding', label: '编码压缩', detail: 'Base + Latent'}, {key: 'decoding', label: '图像重建', detail: 'Reconstruction'}, {key: 'analysis', label: '质量与表征', detail: 'Metrics & Features'}],
+  wsi: [{key: 'manifest', label: '读取清单', detail: 'WSI manifest'}, {key: 'loading', label: '加载模型', detail: 'Codec'}, {key: 'reconstructing', label: '逐批重建', detail: 'Whole-slide patches'}, {key: 'exporting', label: '导出切片', detail: 'BigTIFF & Features'}, {key: 'downstream', label: '下游分析', detail: 'Slide features'}]
 }

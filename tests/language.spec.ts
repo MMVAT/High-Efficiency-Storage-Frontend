@@ -35,7 +35,7 @@ test('Chinese is the default and translates the homepage and method decorative c
   await expect(page.locator('.method-copy > .eyebrow')).toHaveText('方法介绍 / 图 06')
   await expect(page.locator('.method-specimen-topline')).toContainText('组织病理学')
   await expect(page.locator('.flow-input strong')).toHaveText('病理 Patch')
-  await expect(page.locator('.flow-encoding strong')).toHaveText('Base + 量化 Latent')
+  await expect(page.locator('.flow-encoding strong')).toHaveText('CONCH ViT-B/16')
   await expect(page.locator('.method-page')).not.toContainText(/THE METHOD|HISTOPATHOLOGY|Pathology Patch|READ THE RESULTS/)
   expect(fixture.requests.filter(request => request.method === 'POST')).toEqual([])
   fixture.assertClean()

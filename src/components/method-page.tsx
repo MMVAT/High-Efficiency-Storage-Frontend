@@ -31,7 +31,7 @@ export function MethodPage({ example }: { example?: Task }) {
         <div className="method-copy">
           <motion.span className="eyebrow" {...methodReveal(enabled)}>{t('方法介绍 / 图 06', 'THE METHOD / FIGURE 06')}</motion.span>
           <h1><motion.span className="method-title-line" {...methodReveal(enabled, .08)}>{t('让病理图像更轻。', 'Lighter pathology images.')}</motion.span><motion.em className="method-title-line" {...methodReveal(enabled, .18)}>{t('让信息继续可用。', 'Keep the information useful.')}</motion.em></h1>
-          <motion.p {...methodReveal(enabled, .27)}>{t('HistoCodec 将高分辨率病理图像编码为小尺寸 Base 与量化 Latent，用一份紧凑表示连接图像重建和语义表征。', 'HistoCodec encodes high-resolution pathology images as a small Base image and quantized Latent, connecting reconstruction and semantic features through one compact representation.')}</motion.p>
+          <motion.p {...methodReveal(enabled, .27)}>{t('V20 共享 CONCH 学生编码器。空间 tokens 进入压缩和 DAT 重建分支，CLS 提供量化前的语义特征。', 'V20 uses a shared CONCH student. Spatial tokens feed compression and DAT reconstruction, while CLS supplies the pre-quantization semantic feature.')}</motion.p>
           <motion.div className="method-actions" {...methodReveal(enabled, .35)}>
             <LiquidGlass tone="dark" className="method-primary-glass" refraction={12}>
               <Button asChild size="lg"><a href="#/patch">{t('进入 Patch 工作台', 'Open Patch workspace')} <ArrowUpRight size={16} aria-hidden="true" /></a></Button>
@@ -43,7 +43,7 @@ export function MethodPage({ example }: { example?: Task }) {
           <dl className="method-specs" aria-label={t('方法中的图像与特征维度', 'Image and feature dimensions')}>
             <motion.div {...methodReveal(enabled, .42)}><dt>1024<sup>2</sup></dt><dd>{t('输入 Patch', 'Input Patch')}</dd></motion.div>
             <motion.div {...methodReveal(enabled, .49)}><dt>128<sup>2</sup></dt><dd>{t('Base 图像', 'Base image')}</dd></motion.div>
-            <motion.div {...methodReveal(enabled, .56)}><dt>1024<span>{t(' 维', '-D')}</span></dt><dd>{t('语义特征', 'Semantic features')}</dd></motion.div>
+            <motion.div {...methodReveal(enabled, .56)}><dt>768<span>{t(' 维', '-D')}</span></dt><dd>{t('语义特征', 'Semantic features')}</dd></motion.div>
           </dl>
         </div>
 
@@ -87,7 +87,7 @@ export function MethodPage({ example }: { example?: Task }) {
         <MethodCard enabled={enabled} index={2}>
           <div className="method-note-top"><span className="eyebrow">{t('03 / 语义表征', '03 / REPRESENTATION')}</span><Network size={22} strokeWidth={1.5} aria-hidden="true" /></div>
           <h3>{t('为下游分析保留表征', 'Preserve features for downstream analysis')}</h3>
-          <p>{t('由量化 Latent 生成 1024 维语义特征，送入冻结 TransMIL 演示头，查看四类 PAM50 概率与实际使用的 Patch 数量。', 'Generate 1024-dimensional semantic features from quantized Latent and pass them to a frozen TransMIL demonstration head. Review four-class PAM50 probabilities and the number of Patches actually used.')}</p>
+          <p>{t('每个图块生成一个 768 维 CONCH CLS 向量。可下载整张切片的特征矩阵，供匹配的下游模型使用。', 'Each patch produces a 768-dimensional CONCH CLS vector. Download the slide feature matrix for a matching downstream model.')}</p>
           <span className="method-research">{t('科研演示用途 · 不用于临床诊断', 'For research demonstration · Not for clinical diagnosis')}</span>
         </MethodCard>
       </div>

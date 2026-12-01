@@ -106,8 +106,8 @@ export function MethodFlow({ enabled }: { enabled: boolean }) {
     <section className="method-flow-section" aria-labelledby="method-flow-title"
       data-flow-motion={playing ? 'playing' : 'paused'} data-flow-connected={Boolean(routes)}>
       <div className="section-heading">
-        <div><span className="eyebrow">{t('一份表征，两条路径', 'ONE REPRESENTATION, TWO PATHS')}</span><h2 id="method-flow-title">{t('一次编码，两条使用路径', 'Encode once. Take two paths.')}</h2></div>
-        <p>{t('从像素到紧凑表示，再回到图像与分析。', 'From pixels to a compact representation, then to images and analysis.')}<br />{t('概念数据流 · 实际执行进度在工作台展示', 'Conceptual data flow · Follow actual progress in the workspace')}</p>
+        <div><span className="eyebrow">V20 UNIFIED GPFM</span><h2 id="method-flow-title">{t('共享编码器，两条输出路径', 'One encoder, two output paths')}</h2></div>
+        <p>{t('空间 tokens 用于图像重建，CLS 用于语义表征。', 'Spatial tokens drive reconstruction. CLS provides the semantic feature.')}<br />{t('概念数据流 · 实际执行进度在工作台展示', 'Conceptual data flow · Follow actual progress in the workspace')}</p>
       </div>
       <div className="method-flow" ref={flow} data-flow-motion={playing ? 'playing' : 'paused'}>
         {routes && (
@@ -133,24 +133,24 @@ export function MethodFlow({ enabled }: { enabled: boolean }) {
         <motion.div className="flow-encoding-shell" {...entrance(.12)}>
           <LiquidGlass className="flow-encoding" contentClassName="flow-encoding-content" refraction={12}>
             <span className="method-flow-node-glow" aria-hidden="true" />
-            <span className="flow-step">{t('02 / 编码与存储', '02 / ENCODE & STORE')}</span>
+            <span className="flow-step">{t('02 / 共享编码器', '02 / SHARED ENCODER')}</span>
             <Layers3 size={28} strokeWidth={1.5} aria-hidden="true" />
-            <span className="flow-label">{t('紧凑存储', 'Compact storage')}</span>
-            <strong>{t('Base + 量化 Latent', 'Base + Quantized Latent')}</strong>
-            <small>128 × 128 Base + PFC1 Latent</small>
-            <div className="storage-chips"><span>{t('已存储 Base', 'Stored Base')}</span><span aria-hidden="true">+</span><span>{t('已存储 Latent', 'Stored Latent')}</span></div>
+            <span className="flow-label">{t('学生编码器', 'Student encoder')}</span>
+            <strong>CONCH ViT-B/16</strong>
+            <small>LoRA · rank 16</small>
+            <div className="storage-chips"><span>CLS</span><span aria-hidden="true">+</span><span>Patch tokens</span></div>
           </LiquidGlass>
         </motion.div>
         <div className="flow-branches">
           <motion.article className="flow-branch" {...entrance(.24)}>
             <span className="method-flow-node-glow" aria-hidden="true" />
             <div className="flow-branch-icon"><ScanLine size={23} strokeWidth={1.5} aria-hidden="true" /></div>
-            <div><span className="flow-step">{t('03A / 图像重建', '03A / RECONSTRUCT')}</span><h3>{t('图像重建', 'Image reconstruction')}</h3><p>{t('Base + Latent → 解码器 → 重建图像', 'Base + Latent → Decoder → Reconstruction')}</p><small>{t('回到像素，查看组织细节与 PSNR / SSIM。', 'Return to pixels to inspect tissue detail and PSNR / SSIM.')}</small></div>
+            <div><span className="flow-step">{t('03A / 图像重建', '03A / RECONSTRUCT')}</span><h3>{t('图像重建', 'Image reconstruction')}</h3><p>{t('128² PNG Base + 16×32×32 uint8 Latent → DAT', '128² PNG Base + 16×32×32 uint8 latent → DAT')}</p><small>{t('回到像素，查看组织细节与 PSNR / SSIM。', 'Return to pixels to inspect tissue detail and PSNR / SSIM.')}</small></div>
           </motion.article>
           <motion.article className="flow-branch" {...entrance(.32)}>
             <span className="method-flow-node-glow" aria-hidden="true" />
             <div className="flow-branch-icon"><Network size={23} strokeWidth={1.5} aria-hidden="true" /></div>
-            <div><span className="flow-step">{t('03B / 语义表征', '03B / REPRESENT')}</span><h3>{t('语义表征', 'Semantic representation')}</h3><p>{t('量化 Latent → 1024 维特征', 'Quantized Latent → 1024-D Feature')}</p><small>{t('聚合切片特征，连接冻结 TransMIL / PAM50。', 'Aggregate slide features for frozen TransMIL / PAM50.')}</small></div>
+            <div><span className="flow-step">{t('03B / 语义表征', '03B / REPRESENT')}</span><h3>{t('语义表征', 'Semantic representation')}</h3><p>{t('量化前的 CLS → 768 维特征', 'Pre-quantization CLS → 768-D feature')}</p><small>{t('每个 Patch 生成一行，可导出整张切片的特征矩阵。', 'Export one feature row per patch as a slide matrix.')}</small></div>
           </motion.article>
         </div>
       </div>

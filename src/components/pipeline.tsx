@@ -11,23 +11,24 @@ export function StatusBadge({task}: {task?: Task}) {
   const Icon = status === 'completed' ? Check : status === 'failed' ? AlertCircle : status === 'queued' ? Clock3 : status === 'running' ? LoaderCircle : Circle
   return <span className={`task-status ${status || 'idle'}`}><Icon size={12}/>{status ? statusLabels[status] : t('等待输入', 'Awaiting input')}</span>
 }
-export function Pipeline({kind, task}: {kind: Kind; task?: Task}) {
+export function Pipeline({kind, task, codecVersion}: {kind: Kind; task?: Task; codecVersion?: number}) {
   const { t } = useI18n()
   const { enabled } = useWorkspaceMotion()
+  const version = task ? task.architecture_version ?? 11 : codecVersion
   const sequences = {
     patch: [
       { key: 'input', label: t('校验输入', 'Validate input'), detail: '1024 × 1024 Patch' },
-      { key: 'loading', label: t('加载模型', 'Load model'), detail: 'V11 Codec' },
+      { key: 'loading', label: t('加载模型', 'Load model'), detail: version ? `V${version} Codec` : 'Codec' },
       { key: 'encoding', label: t('编码压缩', 'Encode'), detail: 'Base + Latent' },
       { key: 'decoding', label: t('图像重建', 'Reconstruct'), detail: t('重建图像', 'Reconstruction') },
       { key: 'analysis', label: t('质量与表征', 'Analyze'), detail: t('质量指标与语义特征', 'Metrics & features') },
     ],
     wsi: [
       { key: 'manifest', label: t('读取清单', 'Read manifest'), detail: t('WSI 清单', 'WSI manifest') },
-      { key: 'loading', label: t('加载模型', 'Load model'), detail: 'V11 Codec' },
+      { key: 'loading', label: t('加载模型', 'Load model'), detail: version ? `V${version} Codec` : 'Codec' },
       { key: 'reconstructing', label: t('逐批重建', 'Reconstruct'), detail: t('整张切片的 Patch', 'Whole-slide patches') },
       { key: 'exporting', label: t('导出切片', 'Export slide'), detail: t('BigTIFF 与语义特征', 'BigTIFF & features') },
-      { key: 'downstream', label: t('下游分析', 'Analyze'), detail: 'TransMIL / PAM50' },
+      { key: 'downstream', label: t('下游分析', 'Analyze'), detail: version === 11 ? 'TransMIL / PAM50' : t('切片特征', 'Slide features') },
     ],
   }
   const sequence = sequences[kind]

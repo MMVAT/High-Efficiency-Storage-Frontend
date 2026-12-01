@@ -3,7 +3,7 @@ import { PROXY, mockWorkbench, patchTask } from './workbench-fixture'
 
 async function readyMethod(page: Page) {
   await expect(page.getByRole('heading', { name: /让病理图像更轻/ })).toBeVisible()
-  await expect(page.getByRole('heading', { name: '一次编码，两条使用路径', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '共享编码器，两条输出路径', exact: true })).toBeVisible()
   await expect.poll(() => page.locator('.method-specimen img').evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true)
 }
 

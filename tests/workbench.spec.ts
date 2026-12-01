@@ -152,7 +152,7 @@ test('method route is independent and links directly into each workbench', async
   await page.goto(`${PROXY}#/method`)
   await expect(page.getByRole('heading', { name: /让病理图像更轻/ })).toBeVisible()
   await expect(page.locator('.workbench')).toHaveCount(0)
-  await expect(page.getByRole('heading', { name: '一次编码，两条使用路径' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '共享编码器，两条输出路径' })).toBeVisible()
   await page.getByRole('link', { name: '进入 Patch 工作台' }).click()
   await expect(page).toHaveURL(new RegExp(`${PROXY}#/patch$`))
   await expect(page.getByRole('tab', { name: 'Patch 实验' })).toHaveAttribute('aria-selected', 'true')
