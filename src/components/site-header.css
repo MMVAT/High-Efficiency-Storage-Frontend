@@ -219,7 +219,11 @@
   .site-language button { height: 26px; min-width: 27px; padding-inline: 5px; }
 }
 
-@media(max-width:400px) { .site-header--home .site-brand-version { display: none; } }
+@media(max-width:400px) {
+  .site-header--home .site-brand-version { display: none; }
+  .site-header .site-nav > a { gap: 0; padding-inline: 8px; }
+  .site-header .site-nav > a > span { display: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .site-header a { transition: none; }

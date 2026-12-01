@@ -45,7 +45,7 @@ test('the homepage language choice follows all four routes and persists across r
   const fixture = await mockWorkbench(page, baseURL)
   await chooseEnglish(page)
   await expect(page.locator('.site-language button[aria-pressed="true"]')).toHaveText('EN')
-  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link')).toHaveText(['Home', 'Workspace', 'Methods'])
+  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link')).toHaveText(['Home', 'Workspace', 'Methods', 'Spatial protein'])
   for (const [route, heading] of [['method', 'Lighter pathology images.'], ['patch', 'Patch experiments'], ['wsi', 'WSI tasks'], ['', 'Store less. Keep the signal.']]) {
     await page.goto(`${PROXY}#/${route}`)
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
