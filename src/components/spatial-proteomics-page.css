@@ -10,6 +10,7 @@
 .spatial-status-card strong, .spatial-status-card small { display: block; }
 .spatial-status-card strong { font-size: 12px; font-weight: 600; }
 .spatial-status-card small { margin-top: 3px; color: #9c89a5; font-size: 10px; }
+.spatial-capability-message { max-width: 470px; margin-top: 13px; color: #907e99; font-size: 11px; line-height: 1.7; }
 .spatial-hero-art { position: relative; width: min(100%, 470px); aspect-ratio: 1; justify-self: center; overflow: hidden; border: 1px solid #fff; border-radius: 50%; background: radial-gradient(circle at 50% 47%, #fff, #f1e9f580 47%, #fff0 70%), linear-gradient(145deg, #ffffffaa, #eee4f366); box-shadow: inset 0 1px 0 #fff, 0 30px 80px -40px #65436d3d; }
 .spatial-grid { position: absolute; inset: 19%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; transform: rotate(-13deg); }
 .spatial-grid span { aspect-ratio: 1; border: 1px solid #a283b832; border-radius: 25%; background: linear-gradient(145deg, #fff9, #cdb4d932); box-shadow: inset 0 1px 0 #fff, 0 5px 12px #79588b10; }

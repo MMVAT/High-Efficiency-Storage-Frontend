@@ -79,7 +79,7 @@ function AccountApp() {
             <div className="representation-note"><Layers3 size={16}/><span><b>Base + Latent</b> <ChevronRight size={12}/> {t('图像重建','Reconstruction')} <span className="note-divider">/</span> {(task ? task.architecture_version ?? 11 : health?.architecture_version) === 20 ? 'CONCH CLS · 768D' : t('语义特征','Features')}</span><a href="#/method">{t('概念数据流','Method flow')}<ArrowUpRight size={12}/></a></div>
           </section><aside className="analysis-panel"><ResultsPanel task={task}/></aside>
         </div>
-      </main>,<MethodPage key="method"/>,<LoginPage key="login"/>,<AccountPage key="account"/>,<AdminPage key="admin"/>,<SpatialProteomicsPage key="spatial"/>]}
+      </main>,<MethodPage key="method"/>,<LoginPage key="login"/>,<AccountPage key="account"/>,<AdminPage key="admin"/>,<SpatialProteomicsPage key="spatial" capability={health?.modules?.spatial_proteomics}/>]}
     </TransitionPanel>}
     <footer className="app-footer"><span>HISTOCODEC STUDIO <span className="footer-separator">/</span> {t('计算病理学','Computational Pathology')}</span><span>{t('图 06 · 科研演示，不用于临床诊断','Figure 06 · Research demonstration, not for clinical diagnosis')}</span></footer>
   </div></MotionConfig></WorkspaceMotionProvider>

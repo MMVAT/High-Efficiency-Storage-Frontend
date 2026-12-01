@@ -59,7 +59,22 @@ export async function mockWorkbench(page: Page, baseURL: string | undefined, ini
     requests.push({ method: request.method(), path: url.pathname + url.search, body: request.postData() })
     const json = (value: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(value) })
     if (relative === 'api/auth/session') return json({user:{id:'test-researcher',username:'researcher',display_name:'研究账户',role:'user',active:true,must_change_password:false,key_id:'test-key-id',created_at:'2026-09-28T00:00:00Z',allowed_roots:[]},csrf_token:'fixture-csrf-token'})
-    if (relative === 'health') return json({ ok: true, model_loaded: true })
+    if (relative === 'health') return json({
+      ok: true,
+      model_loaded: true,
+      architecture_version: 20,
+      modules: {
+        spatial_proteomics: {
+          module: 'spatial_proteomics',
+          status: 'reserved',
+          available: false,
+          inference_ready: false,
+          model: null,
+          feature_schema: null,
+          message: '空间蛋白能力已登记，等待实验平台和模型接入。',
+        },
+      },
+    })
     if (relative === 'api/tasks') return json({ tasks: [...tasks.values()] })
     // All API requests are intercepted, including incorrectly unprefixed requests.
     // A regression can never submit GPU work to the upstream server.

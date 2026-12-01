@@ -40,16 +40,16 @@ export function SiteHeader({ route, service, codecVersion }: SiteHeaderProps) {
 
       <LiquidGlass className="site-nav-glass" refraction={14}>
         <nav className="site-nav" aria-label={t('主导航','Main navigation')}>
-          <a href="#/" aria-current={route === 'home' ? 'page' : undefined}>
+          <a href="#/" aria-label={t('首页','Home')} aria-current={route === 'home' ? 'page' : undefined}>
             <Home size={15} strokeWidth={1.7} aria-hidden="true" /><span>{t('首页','Home')}</span>
           </a>
-          <a href={route === 'wsi' ? '#/wsi' : '#/patch'} aria-current={workspaceActive ? 'page' : undefined}>
+          <a href={route === 'wsi' ? '#/wsi' : '#/patch'} aria-label={t('工作台','Workspace')} aria-current={workspaceActive ? 'page' : undefined}>
             <ScanLine size={15} strokeWidth={1.7} aria-hidden="true" /><span>{t('工作台','Workspace')}</span>
           </a>
-          <a href="#/method" aria-current={route === 'method' ? 'page' : undefined}>
+          <a href="#/method" aria-label={t('方法介绍','Methods')} aria-current={route === 'method' ? 'page' : undefined}>
             <BookOpen size={15} strokeWidth={1.7} aria-hidden="true" /><span>{t('方法介绍','Methods')}</span>
           </a>
-          <a href="#/spatial" aria-current={route === 'spatial' ? 'page' : undefined}>
+          <a href="#/spatial" aria-label={t('空间蛋白','Spatial protein')} aria-current={route === 'spatial' ? 'page' : undefined}>
             <FlaskConical size={15} strokeWidth={1.7} aria-hidden="true" /><span>{t('空间蛋白','Spatial protein')}</span>
           </a>
         </nav>

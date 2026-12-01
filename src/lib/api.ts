@@ -1,6 +1,22 @@
 import { translate, getLanguage } from './i18n'
 
 export type Kind = 'patch' | 'wsi'
+export type SpatialProteomicsCapability = {
+  module: 'spatial_proteomics'
+  status: 'reserved' | 'available'
+  available: boolean
+  inference_ready: boolean
+  model: string | null
+  feature_schema: unknown
+  message: string
+}
+export type ServiceHealth = {
+  ok: boolean
+  model_loaded: boolean
+  architecture_version?: number
+  downstream_configured?: boolean
+  modules?: { spatial_proteomics?: SpatialProteomicsCapability }
+}
 export type Task = {
   architecture_version?: number; id: string; kind: Kind; status: 'queued' | 'running' | 'completed' | 'failed'; stage: string
   message?: string; progress?: number; processed?: number; total?: number; elapsed_seconds?: number; stage_elapsed_seconds?: number
