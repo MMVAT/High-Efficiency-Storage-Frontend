@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../lib/auth'
-import { BookOpen, ChevronDown, Github, Home, Layers3, LogIn, LogOut, ScanLine, Settings2, UserRound } from 'lucide-react'
+import { BookOpen, ChevronDown, Github, Home, Layers3, LogIn, LogOut, ScanLine, Settings2, UserRound, FlaskConical } from 'lucide-react'
 import { LiquidGlass } from './ui/liquid-glass'
 import { useI18n } from '../lib/i18n'
 
 type SiteHeaderProps = {
-  route: 'home' | 'patch' | 'wsi' | 'method' | 'login' | 'account' | 'admin'
+  route: 'home' | 'patch' | 'wsi' | 'method' | 'spatial' | 'login' | 'account' | 'admin'
   codecVersion?: number
   service: 'online' | 'connecting' | 'retrying'
 }
@@ -48,6 +48,9 @@ export function SiteHeader({ route, service, codecVersion }: SiteHeaderProps) {
           </a>
           <a href="#/method" aria-current={route === 'method' ? 'page' : undefined}>
             <BookOpen size={15} strokeWidth={1.7} aria-hidden="true" /><span>{t('方法介绍','Methods')}</span>
+          </a>
+          <a href="#/spatial" aria-current={route === 'spatial' ? 'page' : undefined}>
+            <FlaskConical size={15} strokeWidth={1.7} aria-hidden="true" /><span>{t('空间蛋白','Spatial protein')}</span>
           </a>
         </nav>
       </LiquidGlass>
