@@ -1,0 +1,82 @@
+.liquid-wsi-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+  contain: layout paint;
+  container-type: size;
+}
+.liquid-wsi-fallback {
+  --wsi-drift-x: 18px;
+  --wsi-drift-y: -12px;
+  --wsi-breath: 1.045;
+  position: absolute;
+  width: 112%;
+  max-width: none;
+  max-width: 190cqh;
+  height: auto;
+  left: 56%;
+  top: 99%;
+  transform: translate(-50%, -50%);
+  opacity: 1;
+  display: block;
+  mask-image: linear-gradient(180deg, transparent, #000 5%);
+  transition: opacity .7s ease;
+  transform-origin: center;
+  animation: wsi-photograph-drift 18s ease-in-out -4s infinite;
+  animation-play-state: paused;
+}
+/* A real photograph remains animated even on remote browsers without WebGL.
+   Only its whole plane moves; the H&E anatomy is never locally distorted. */
+.liquid-wsi-scene[data-renderer=image][data-motion=playing] .liquid-wsi-fallback {
+  animation-play-state: running;
+}
+.liquid-wsi-scene[data-renderer=webgl] .liquid-wsi-fallback {
+  opacity: 0;
+}
+.liquid-wsi-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  display: block;
+  transition: opacity .7s ease;
+}
+@media(prefers-reduced-motion:reduce) {
+  .liquid-wsi-fallback, .liquid-wsi-canvas { transition: none; }
+}
+@keyframes wsi-photograph-drift {
+  0%, 100% { transform: translate(-50%, -50%) translate(0, 0) rotate(-.2deg) scale(1); }
+  50% { transform: translate(-50%, -50%) translate(var(--wsi-drift-x), var(--wsi-drift-y)) rotate(.3deg) scale(var(--wsi-breath)); }
+}
+.liquid-wsi-scene[data-renderer=webgl] .liquid-wsi-canvas {
+  opacity: 1;
+}
+/* The clearing is light over the headline and CTA, then opens onto a clear
+   specimen silhouette. Keep tissue visible around the lower/right edges. */
+.liquid-wsi-scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 34% 30% at 48% 49%, #fff 20%, #fffffff2 44%, #ffffff94 72%, #ffffff00 100%),
+    linear-gradient(180deg, #fff 0%, #fffffff5 28%, #ffffffa3 43%, #ffffff38 63%, #ffffff00 79%);
+}
+@media(max-width:760px) {
+  .liquid-wsi-fallback {
+    --wsi-drift-x: 10px;
+    --wsi-drift-y: -8px;
+    --wsi-breath: 1.035;
+    width: 200%;
+    max-width: none;
+    left: 65%;
+    top: 85%;
+  }
+  .liquid-wsi-scene::after {
+    background:
+      radial-gradient(ellipse 77% 25% at 48% 53%, #fff 12%, #fffffff2 43%, #ffffff87 73%, #ffffff00 100%),
+      linear-gradient(180deg, #fff 0%, #fffffff7 33%, #ffffffb0 49%, #ffffff38 67%, #ffffff00 85%);
+  }
+}

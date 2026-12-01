@@ -1,0 +1,91 @@
+/* Motion follows real task state. Nothing in this layer advances progress or
+   changes the scientific image; each loop obeys the shared workspace switch. */
+.workspace-mode .pipeline .step-mark { position: relative; }
+.workspace-mode .step-completion { display: inline-flex; align-items: center; justify-content: center; }
+.workspace-mode .pipeline[data-task-state=running] .pipeline-step.active .step-mark::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 1px solid #aa84c4;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: workspace-stage-breathe 2.1s ease-out infinite;
+  animation-play-state: paused;
+}
+.workspace-mode .pipeline .step-underline { overflow: hidden; }
+.workspace-mode .pipeline-step.skipped { border-color: #e9e5ec; }
+.workspace-mode .pipeline-step.skipped .step-mark {
+  border-style: dashed;
+  color: #b6aebe;
+  background: #faf9fb;
+}
+.workspace-mode .pipeline-step.skipped .step-label strong,
+.workspace-mode .pipeline-step.skipped .step-label small { color: #b3aab9; }
+.workspace-mode .pipeline[data-task-state=running] .step-underline::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, #fff, transparent);
+  animation: workspace-stage-light 2.6s ease-in-out infinite;
+  animation-play-state: paused;
+}
+.workspace-mode .pipeline .progress-track>span { transition: none; }
+.workspace-mode[data-workspace-motion=playing] .pipeline .progress-track>span {
+  transition: width .6s cubic-bezier(.22, 1, .36, 1);
+}
+.workspace-mode .task-list .task-list-items { position: relative; }
+.workspace-mode .task-list .task-item { position: relative; isolation: isolate; }
+.workspace-mode .task-list .task-item.selected { background: transparent; border-color: transparent; box-shadow: none; }
+.workspace-mode .task-selection-surface {
+  position: absolute;
+  inset: -1px;
+  z-index: 0;
+  border: 1px solid #e4d6ed;
+  border-radius: inherit;
+  background: linear-gradient(125deg, #fff, #f2eaf8cc);
+  box-shadow: inset 0 1px 0 #fff, 0 3px 10px #71548408;
+  pointer-events: none;
+}
+.workspace-mode .task-item .task-item-top, .workspace-mode .task-item .task-item-bottom { position: relative; z-index: 1; }
+.workspace-mode .input-form .upload-target { position: relative; }
+.workspace-mode .input-form .upload-target>* { pointer-events: none; }
+.workspace-mode .upload-target.dragging::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid #b497c5;
+  border-radius: 12px;
+  pointer-events: none;
+  animation: workspace-input-glow 1.6s ease-in-out infinite;
+  animation-play-state: paused;
+}
+.workspace-mode .submission-spinner, .workspace-mode .task-status.running>svg {
+  animation: workspace-status-turn 1.5s linear infinite;
+  animation-play-state: paused;
+}
+.workspace-mode[data-workspace-motion=playing] .pipeline[data-task-state=running] .pipeline-step.active .step-mark::after,
+.workspace-mode[data-workspace-motion=playing] .pipeline[data-task-state=running] .step-underline::after,
+.workspace-mode[data-workspace-motion=playing] .upload-target.dragging::after,
+.workspace-mode[data-workspace-motion=playing] .submission-spinner,
+.workspace-mode[data-workspace-motion=playing] .task-status.running>svg { animation-play-state: running; }
+@keyframes workspace-stage-breathe {
+  0% { opacity: .65; transform: scale(.96); }
+  80%, 100% { opacity: 0; transform: scale(1.32); }
+}
+@keyframes workspace-stage-light {
+  0%, 12% { transform: translateX(-110%); opacity: 0; }
+  32% { opacity: .8; }
+  78%, 100% { transform: translateX(110%); opacity: 0; }
+}
+@keyframes workspace-input-glow {
+  0%, 100% { opacity: .25; }
+  50% { opacity: .8; }
+}
+@keyframes workspace-status-turn { to { transform: rotate(360deg); } }
+@media(forced-colors:active) {
+  .workspace-mode .task-selection-surface { border-color: Highlight; background: Canvas; }
+  .workspace-mode .pipeline[data-task-state=running] .pipeline-step.active .step-mark::after { border-color: Highlight; }
+}
+
+/* Localized stage names wrap within their existing columns. */
+.workspace-mode .pipeline .step-label strong { overflow-wrap: anywhere; }

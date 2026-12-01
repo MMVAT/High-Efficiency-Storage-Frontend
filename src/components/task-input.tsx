@@ -1,0 +1,87 @@
+import { useEffect, useId, useRef, useState } from 'react'
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
+import { Upload, Play, FileImage, FileSpreadsheet, Plus, Copy, Check, LoaderCircle } from 'lucide-react'
+import { Button } from './ui/button'
+import { Input } from './ui/input'
+import { LiquidGlass } from './ui/liquid-glass'
+import { request, formatBytes, taskName, duration, type Kind, type Task } from '../lib/api'
+import { StatusBadge } from './pipeline'
+import { useWorkspaceMotion } from './workspace-motion'
+import { useAuth } from '../lib/auth'
+import { useI18n } from '../lib/i18n'
+const MotionButton = motion.create(Button)
+export function CopyText({text, label}: {text:string;label?:string}) {
+  const { t } = useI18n()
+  const [copied, setCopied] = useState(false)
+  const [error, setError] = useState(false)
+  return <button type="button" className="copy-button" title={text} aria-label={label || t('复制路径', 'Copy path')} onClick={async () => {try {await navigator.clipboard.writeText(text); setCopied(true); setError(false); setTimeout(()=>setCopied(false),1800)} catch {setError(true)}}}>{copied ? <Check size={13}/> : <Copy size={13}/>}<span>{error ? t('请手动复制', 'Copy manually') : copied ? t('已复制', 'Copied') : label}</span></button>
+}
+export function TaskInput({kind, onSubmitted, onPreview}: {kind:Kind;onSubmitted:(task:Task)=>void;onPreview:(url?:string)=>void}) {
+  const { t } = useI18n()
+  const { enabled } = useWorkspaceMotion()
+  const { user } = useAuth()
+  const submitController = useRef<AbortController | null>(null)
+  useEffect(() => () => submitController.current?.abort(), [])
+  const [file, setFile] = useState<File>(); const [localUrl, setLocalUrl] = useState<string>()
+  const [manifest, setManifest] = useState(''); const [maxPatches, setMaxPatches] = useState('2048')
+  const [submitting, setSubmitting] = useState(false); const [error, setError] = useState(''); const [dragging, setDragging] = useState(false)
+  const fileInput = useRef<HTMLInputElement>(null)
+  const submittingRef = useRef(false)
+  const inputErrors: Record<string, string> = {
+    '请选择 PNG 或 JPEG 图像。': t('请选择 PNG 或 JPEG 图像。', 'Select a PNG or JPEG image.'),
+    '图像不能超过 32 MB。': t('图像不能超过 32 MB。', 'The image must be no larger than 32 MB.'),
+    '请先选择图像。': t('请先选择图像。', 'Select an image first.'),
+    'Patch 上限须为非负整数。': t('Patch 上限须为非负整数。', 'The patch limit must be a nonnegative integer.'),
+    '提交失败，请重试。': t('提交失败，请重试。', 'Submission failed. Please try again.'),
+  }
+  const errorMessage = error ? inputErrors[error] || t(`提交失败：${error}`, `Submission failed: ${error}`) : ''
+  useEffect(() => {if (!file) return; const url=URL.createObjectURL(file); setLocalUrl(url); onPreview(url); return () => {URL.revokeObjectURL(url)}},[file,onPreview])
+  function pick(value?:File) {if (!value) return; if (!/\.(png|jpe?g)$/i.test(value.name)) {setError('请选择 PNG 或 JPEG 图像。'); return} if(value.size>32*1024*1024){setError('图像不能超过 32 MB。');return} setError('');setFile(value)}
+  async function submit(event:React.FormEvent) {
+    event.preventDefault()
+    if (submittingRef.current) return
+    submittingRef.current = true
+    setError(''); setSubmitting(true)
+    const controller = new AbortController(); submitController.current = controller
+    try {
+      let task:Task
+      if (kind === 'patch') {if (!file) throw new Error('请先选择图像。'); const body=new FormData();body.append('patch',file); task=await request<Task>('api/patch',{method:'POST',body,signal:controller.signal})}
+      else {const max=Number(maxPatches);if (!Number.isInteger(max) || max<0) throw new Error('Patch 上限须为非负整数。');task=await request<Task>('api/wsi',{method:'POST',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({manifest:manifest.trim(),max_downstream_patches:max})})}
+      if (!controller.signal.aborted) onSubmitted(task)
+    } catch(e){if (!controller.signal.aborted) setError(e instanceof Error ? e.message : '提交失败，请重试。')} finally {submittingRef.current=false;setSubmitting(false)}
+  }
+  return <form className="input-form" onSubmit={submit}>
+    <div className="panel-heading"><span className="eyebrow">{t('输入来源', 'INPUT SOURCE')}</span><span className="tiny-tag">{kind === 'patch' ? 'PATCH' : t('清单', 'MANIFEST')}</span></div>
+    <h2>{kind === 'patch' ? t('从一张切片开始', 'Start with a patch') : t('提交整张切片', 'Submit a whole slide')}</h2>
+    {kind === 'patch' ? <>
+      <motion.button type="button" className={`upload-target ${dragging?'dragging':''}`} animate={{ scale: enabled && dragging ? 1.012 : 1, y: enabled && dragging ? -3 : 0 }} whileHover={enabled ? { y: -2 } : undefined} whileTap={enabled ? { scale: .985 } : undefined} transition={enabled ? { type: 'spring', stiffness: 340, damping: 26 } : { duration: 0 }} onClick={()=>fileInput.current?.click()} onDragOver={e=>{e.preventDefault();setDragging(true)}} onDragLeave={e=>{if(!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)))setDragging(false)}} onDrop={e=>{e.preventDefault();setDragging(false);pick(e.dataTransfer.files[0])}}>
+        {localUrl ? <motion.img key={localUrl} src={localUrl} alt={t('待提交的病理图像', 'Pathology image ready to submit')} initial={enabled ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: enabled ? .3 : 0 }}/> : <Upload size={23} strokeWidth={1.4}/>}
+        <strong>{file ? t('更换输入图像', 'Replace input image') : t('选择或拖入病理图像', 'Choose or drop a pathology image')}</strong><span>PNG / JPEG · 1024 × 1024</span>
+      </motion.button><input ref={fileInput} type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" className="sr-only" aria-label={t('上传 Patch 图像', 'Upload a patch image')} onChange={e=>pick(e.target.files?.[0])}/>
+      {file && <motion.div key={`${file.name}-${file.size}-${file.lastModified}`} className="file-info" initial={enabled ? { opacity: 0, y: 5 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: enabled ? .25 : 0 }}><FileImage size={15}/><span title={file.name}>{file.name}</span><small>{formatBytes(file.size)}</small></motion.div>}
+      <p className="input-hint">{t('上传原始病理 Patch，查看编码、重建与语义表征。', 'Upload an original pathology patch to explore encoding, reconstruction and semantic features.')}</p>
+    </> : <>
+      <label className="field-label" htmlFor="manifest">{t('服务器清单路径', 'Server manifest path')}</label><textarea id="manifest" required value={manifest} onChange={e=>setManifest(e.target.value)} placeholder="/path/to/slide_manifest.csv" spellCheck={false} rows={4}/>
+      <p className="input-hint">{t('支持 Patch 文件清单，或包含原始 WSI 路径与坐标的 CSV 清单。', 'Use a patch file list, or a manifest CSV containing the source WSI path and coordinates.')}</p>
+      <details className="input-source-roots"><summary>{t('我的可用数据目录', 'My source directories')}</summary>{user?.allowed_roots?.length ? user.allowed_roots.map(root => <code key={root}>{root}</code>) : <p>{t('WSI 数据目录由管理员配置。', 'Ask your administrator to configure WSI source directories.')}</p>}<a href="#/account">{t('账户与数据保护', 'Account & data protection')}</a></details>
+      <label className="field-label" htmlFor="patch-limit">{t('下游分析 Patch 上限', 'Patch limit for downstream analysis')}</label><Input id="patch-limit" type="number" min="0" step="1" required value={maxPatches} onChange={e=>setMaxPatches(e.target.value)}/><p className="input-hint">{t('均匀采样送入 TransMIL；0 表示全部。重建始终处理整个清单。', 'Patches are sampled evenly for TransMIL; 0 uses all patches. Reconstruction always processes the full manifest.')}</p>
+    </>}
+    {error && <motion.div className="inline-error" role="alert" initial={enabled ? { opacity: 0, y: -4 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: enabled ? .2 : 0 }}>{errorMessage}</motion.div>}
+    <LiquidGlass tone="dark" className={`workspace-run-glass ${submitting || (kind==='patch'?!file:!manifest.trim())?'is-disabled':''}`} refraction={10}><MotionButton type="submit" className="run-button" aria-busy={submitting} whileTap={enabled && !submitting ? { scale: .97 } : undefined} transition={{ duration: enabled ? .15 : 0 }} disabled={submitting || (kind==='patch'?!file:!manifest.trim())}>{submitting ? <LoaderCircle size={14} className="submission-spinner"/> : <Play size={14}/>}<span>{submitting?t('正在提交…', 'Submitting…'):kind==='patch'?t('运行 HistoCodec', 'Run HistoCodec'):t('加入 WSI 队列', 'Add to WSI queue')}</span></MotionButton></LiquidGlass>
+    <p className="input-footnote">V11 Codec <span>·</span> {t('V13 密钥保护', 'V13 key protection')}</p>
+  </form>
+}
+export function TaskList({kind,tasks,selected,onSelect,onNew,loading}: {kind:Kind;tasks:Task[];selected?:string;onSelect:(id:string)=>void;onNew:()=>void;loading:boolean}) {
+  const { t } = useI18n()
+  const { enabled } = useWorkspaceMotion()
+  const listId = useId()
+  const list=tasks.filter(t=>t.kind===kind)
+  return <section className="task-list"><div className="panel-heading"><h3>{kind==='patch'?t('最近实验', 'Recent experiments'):t('WSI 任务队列', 'WSI task queue')} <span>{list.length}</span></h3><Button variant="ghost" size="icon" aria-label={t('新建任务', 'New task')} title={t('新建任务', 'New task')} onClick={onNew}><Plus size={16}/></Button></div>
+    <LayoutGroup id={listId}><motion.div className="task-list-items" layoutScroll><AnimatePresence initial={false}>{list.map(task=><motion.button type="button" key={task.id} className={`task-item ${selected===task.id?'selected':''}`} layout={enabled ? 'position' : false} initial={enabled ? { opacity: 0, y: 10 } : false} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: enabled ? .12 : 0 } }} transition={{ duration: enabled ? .28 : 0, ease: [.22, 1, .36, 1] }} whileTap={enabled ? { scale: .985 } : undefined} onClick={()=>onSelect(task.id)} aria-pressed={selected===task.id}>
+      {selected===task.id && <motion.span className="task-selection-surface" aria-hidden="true" layoutId={enabled ? `task-selection-${kind}` : undefined} transition={enabled ? { type: 'spring', stiffness: 360, damping: 32 } : { duration: 0 }}/>}
+      <span className="task-item-top">{kind==='patch'?<FileImage size={15}/>:<FileSpreadsheet size={15}/>}<strong title={taskName(task)}>{taskName(task)}</strong></span><span className="task-item-bottom"><StatusBadge task={task}/><small>{kind==='wsi'?`${task.processed||0}/${task.total||'—'}`:duration(task.elapsed_seconds)}</small></span>
+    </motion.button>)}</AnimatePresence></motion.div></LayoutGroup>
+    {!list.length && <p className="list-empty">{loading?t('正在读取任务…', 'Loading tasks…'):t('还没有任务。提交输入后，实验记录会保留在这里。', 'No tasks yet. Submit an input to keep experiment records here.')}</p>}
+    {!!list.length && <p className="list-note">{t('我的最近 50 条任务 · 自动保存', 'My latest 50 tasks · Saved automatically')}</p>}
+  </section>
+}

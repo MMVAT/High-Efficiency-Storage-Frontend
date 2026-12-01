@@ -1,0 +1,35 @@
+/* Motion helps locate changes; image canvases remain steady while being inspected. */
+.workspace-controls { display: flex; align-items: center; gap: 12px; margin-left: auto; flex-shrink: 0; }
+.workspace-mode .workspace-controls [role=tab] { position: relative; isolation: isolate; background: transparent; box-shadow: none; }
+.workspace-mode .workspace-controls [role=tab][data-state=active] { background: transparent; box-shadow: none; }
+.workspace-mode .workspace-controls [role=tab]>span:last-child { position: relative; z-index: 1; }
+.workspace-tab-highlight { position: absolute; inset: 0; z-index: 0; background: #fff; border-radius: inherit; box-shadow: 0 2px 7px #71518a12; pointer-events: none; }
+.workspace-mode[data-workspace-motion=playing] .workspace-bar { animation: workspace-arrive .5s cubic-bezier(.2,.75,.25,1) both; }
+.workspace-mode[data-workspace-motion=playing] .source-panel:not(.mobile-open) { animation: workspace-arrive .55s .05s cubic-bezier(.2,.75,.25,1) both; }
+.workspace-mode[data-workspace-motion=playing] .experiment-panel { animation: workspace-surface-arrive .65s .12s cubic-bezier(.2,.75,.25,1) both; }
+.workspace-mode[data-workspace-motion=playing] .analysis-panel { animation: workspace-arrive .65s .2s cubic-bezier(.2,.75,.25,1) both; }
+.workspace-mode[data-workspace-motion=playing] .mobile-input-scrim { animation: workspace-scrim-arrive .22s ease both; }
+.workspace-mode[data-workspace-motion=playing] .task-error { animation: workspace-notice-arrive .35s ease both; }
+.workspace-mode[data-workspace-motion=playing] .copy-button>svg, .workspace-mode[data-workspace-motion=playing] .copy-button>span { animation: workspace-notice-arrive .22s ease; }
+.workspace-mode[data-workspace-motion=playing] .source-method-link svg:last-child,
+.workspace-mode[data-workspace-motion=playing] .representation-note>a svg { transition: transform .3s; }
+.workspace-mode[data-workspace-motion=playing] .source-method-link:hover svg:last-child,
+.workspace-mode[data-workspace-motion=playing] .representation-note>a:hover svg { transform: translate(2px,-2px); }
+/* Pausing makes in-flight interactions settle immediately at their real state. */
+.workspace-mode[data-workspace-motion=paused] *, .workspace-mode[data-workspace-motion=paused] *::before, .workspace-mode[data-workspace-motion=paused] *::after { animation: none!important; transition-duration: 0s!important; }
+.workspace-mode[data-workspace-motion=paused] .workspace-run-glass:hover, .workspace-mode[data-workspace-motion=paused] .upload-target:hover { transform: none; }
+@keyframes workspace-arrive { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes workspace-surface-arrive { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+@keyframes workspace-scrim-arrive { from { opacity: 0; } to { opacity: 1; } }
+@keyframes workspace-notice-arrive { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes workspace-drawer-arrive { from { opacity: .2; transform: translateX(-22px); } to { opacity: 1; transform: none; } }
+@media(max-width:1320px) and (min-width:761px) { .workspace-mode .workspace-bar h1>span { display: none; } }
+@media(max-width:760px) {
+  .workspace-mode .workspace-bar { gap: 11px 10px; }
+  .workspace-mode .workspace-bar>.workspace-title { flex: 1 0 calc(100% - 50px); }
+  .workspace-controls { order: 3; width: 100%; gap: 9px; margin: 0; }
+  .workspace-mode .workspace-controls .workspace-switch-glass { order: 0; flex: 1 1 0; min-width: 0; }
+  .workspace-mode .workspace-controls [role=tab] { min-width: 0; padding-inline: 10px; font-size: 10px; }
+  .workspace-mode .mobile-input-toggle { order: 2; }
+  .workspace-mode[data-workspace-motion=playing] .source-panel.mobile-open { animation: workspace-drawer-arrive .3s cubic-bezier(.2,.75,.25,1) both; }
+}

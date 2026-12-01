@@ -1,0 +1,10 @@
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import { MotionConfig } from 'motion/react'
+import App from './App'
+import { AuthProvider } from './lib/auth'
+import './styles.css'
+import './workbench-glass.css'
+import './components/site-header.css'
+import './components/workspace-motion.css'
+ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><MotionConfig reducedMotion="user" transition={{duration:0.22, ease:'easeOut'}}><AuthProvider><App/></AuthProvider></MotionConfig></React.StrictMode>)

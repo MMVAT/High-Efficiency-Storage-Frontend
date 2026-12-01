@@ -1,0 +1,40 @@
+/* Editorial reveals and a light travelling around the glass specimen frame.
+   The tissue photograph itself receives no looping transform or filter. */
+.method-title-line { display: block; }
+.method-specimen { isolation: isolate; }
+.method-specimen-halo { position: absolute; inset: -18px; z-index: -1; border-radius: 42%; background: radial-gradient(ellipse at 25% 20%, #dac5ee46, transparent 65%), radial-gradient(ellipse at 80% 75%, #efd0df57, transparent 65%); pointer-events: none; }
+.method-specimen-trail { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.method-specimen-trail rect { fill: none; stroke: #b49bc680; stroke-width: 1.25; vector-effect: non-scaling-stroke; stroke-dasharray: 8 92; stroke-linecap: round; opacity: 0; }
+.method-specimen[data-specimen-motion=playing] .method-specimen-trail rect { opacity: .9; animation: method-glass-trail 12s linear infinite; }
+.method-specimen[data-specimen-motion=playing] .method-specimen-halo { animation: method-halo-breathe 9s ease-in-out infinite alternate; }
+.method-specimen[data-specimen-motion=playing] .method-live-dot { animation: method-dot-breathe 3.6s ease-in-out infinite; }
+.method-specimen[data-specimen-motion=paused] .method-specimen-trail rect { opacity: 0; }
+.method-note-shell { min-width: 0; display: flex; }
+.method-note { position: relative; isolation: isolate; width: 100%; height: 100%; overflow: hidden; }
+.method-note > :not(.method-card-light) { position: relative; z-index: 1; }
+.method-card-light { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s; }
+.method-page[data-motion=playing] .method-note:hover .method-card-light { opacity: .85; }
+.method-page[data-motion=playing] .method-note:focus-within { border-color: #c8b1d8; box-shadow: 0 12px 35px -18px #89609b33; }
+.method-page[data-motion=playing] .method-note > a svg,
+.method-page[data-motion=playing] .method-actions a svg { transition: transform .3s cubic-bezier(.2,.75,.25,1); }
+.method-page[data-motion=playing] .method-note > a:hover svg,
+.method-page[data-motion=playing] .method-actions a:hover svg { transform: translate(2px,-2px); }
+.method-page[data-motion=playing] .method-secondary-glass a:hover svg { transform: translateX(3px); }
+.method-reading-guide > div { position: relative; }
+.method-reading-guide > div::before { content: ''; position: absolute; inset: 0 auto 16px -12px; width: 2px; background: #b492c5; border-radius: 2px; opacity: 0; transform: scaleY(.4); transition: transform .3s, opacity .3s; }
+.method-page[data-motion=playing] .method-reading-guide > div:hover::before { opacity: .65; transform: scaleY(1); }
+.method-page[data-motion=paused] *, .method-page[data-motion=paused] *::before, .method-page[data-motion=paused] *::after { animation: none!important; transition-duration: 0s!important; }
+.method-page[data-motion=paused] .method-primary-glass:hover,
+.method-page[data-motion=paused] .method-secondary-glass:hover,
+.method-page[data-motion=paused] .method-note:hover { transform: none; }
+.method-page[data-motion=paused] .method-card-light { opacity: 0; }
+@keyframes method-glass-trail { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+@keyframes method-halo-breathe { from { opacity: .4; transform: scale(.96) translateY(-4px); } to { opacity: .9; transform: scale(1.03) translateY(5px); } }
+@keyframes method-dot-breathe { 0%, 100% { box-shadow: 0 0 0 3px #b994ba10; } 50% { box-shadow: 0 0 0 6px #b994ba20; } }
+@media (hover: none) {
+  .method-page .method-card-light { display: none; }
+  .method-note:hover { transform: none; }
+}
+@media (forced-colors: active) {
+  .method-specimen-halo, .method-specimen-trail, .method-card-light { display: none; }
+}
