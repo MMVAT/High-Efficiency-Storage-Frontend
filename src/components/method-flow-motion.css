@@ -39,3 +39,7 @@
   .method-flow-signal { stroke: Highlight; }
   .method-flow-node-glow { border-color: Highlight; box-shadow: none; }
 }
+
+.method-flow-routes .is-highlighted .method-flow-route { stroke: #8c649e; stroke-width: 2; }
+.method-flow-routes .is-dimmed { opacity: .35; }
+@media (forced-colors: active) { .method-flow-routes .is-highlighted .method-flow-route { stroke: Highlight; } .method-flow-routes .is-dimmed { opacity: 1; } }

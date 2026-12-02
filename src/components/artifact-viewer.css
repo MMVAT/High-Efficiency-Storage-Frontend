@@ -141,3 +141,13 @@
   .av-mode-switch button[aria-pressed="true"] { outline: 1px solid Highlight; }
   .av-selection { border-color: Highlight; }
 }
+
+.av-preset { min-height: 30px; padding: 0 7px; border: 0; border-radius: 99px; background: transparent; color: #645470; font-size: 12px; }
+.av-preset[aria-pressed=true], .av-preset:hover:not(:disabled) { background: #e9dfef; color: #50365e; }
+@media (prefers-reduced-motion: no-preference) { .av-frame--preset { transition: transform 160ms ease-out; } }
+.av-divider--active > span { outline: 2px solid #e8d4f4; }
+.av-divider-value { position: absolute; bottom: calc(100% + 5px); padding: 2px 7px; border-radius: 99px; background: #493552; color: white; font: 600 12px/1.5 system-ui; font-variant-numeric: tabular-nums; pointer-events: none; }
+.av-key-cues { display: inline-flex; gap: 5px; align-items: center; font-size: inherit; }
+.av-key-cues kbd { padding-inline: 4px; border: 1px solid #ddd2e3; border-radius: 4px; font: inherit; }
+.av-compact .av-preset { display: none; }
+@media (max-width: 539px) { .av-preset { display: none; } }

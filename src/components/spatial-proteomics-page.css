@@ -57,3 +57,17 @@
 
 @media (hover: hover) { .spatial-workflow-grid article:hover { border-color: #c9b4d2; box-shadow: inset 0 1px #fff, 0 8px 20px -12px #59376744; } }
 @media (prefers-reduced-transparency: reduce) { .spatial-workflow-grid article { background: #fff; } }
+
+.spatial-channels { position: absolute; inset: 0; width: 100%; height: 100%; }
+.channel-rose { color: #b26c87; }
+.channel-sage { color: #52877e; }
+.spatial-channels ellipse { stroke: currentColor; stroke-width: .32; fill: currentColor; fill-opacity: .055; }
+.spatial-channels circle { fill: currentColor; stroke: white; stroke-width: .25; }
+.spatial-channel-legend { position: absolute; z-index: 1; bottom: 16%; left: 50%; transform: translateX(-50%); display: flex; gap: clamp(5px,1vw,12px); padding: 6px 10px; border: 1px solid #dbcede; border-radius: 99px; background: #fffc; color: #54445d; font: 11px/1.4 ui-monospace,monospace; white-space: nowrap; }
+.spatial-channel-legend span::before { content: ''; display: inline-block; width: 5px; height: 5px; vertical-align: middle; margin-right: 3px; border-radius: 50%; background: #9576a8; }
+.spatial-channel-legend span:nth-child(2)::before { background: #b26c87; }
+.spatial-channel-legend span:nth-child(3)::before { background: #52877e; }
+.spatial-channel-legend span:last-child::before { border-radius: 0; background: #766c83; }
+@media (prefers-reduced-motion: reduce) { .spatial-hero-art * { animation-play-state: paused !important; } }
+@media (prefers-reduced-transparency: reduce) { .spatial-channel-legend { background: white; } .spatial-channels ellipse { fill: none; } }
+@media (forced-colors: active) { .spatial-channels ellipse { fill: none; stroke: CanvasText; } .spatial-channels circle { fill: CanvasText; } }

@@ -130,9 +130,23 @@ export function TaskList({kind,tasks,selected,onSelect,onNew,loading}: {kind:Kin
   const { t } = useI18n()
   const { enabled } = useWorkspaceMotion()
   const listId = useId()
-  const list=tasks.filter(t=>t.kind===kind)
+  const [query, setQuery] = useState('')
+  const [status, setStatus] = useState('all')
+  const list = tasks.filter(task => task.kind === kind)
+  const showFilters = list.length >= 5
+  const term = query.trim().toLowerCase()
+  const visible = showFilters ? list.filter(task =>
+    (status === 'all' || (status === 'active' ? ['queued', 'running'].includes(task.status) : task.status === status)) &&
+    (taskName(task).toLowerCase().includes(term) || task.id.toLowerCase().includes(term))
+  ) : list
+  const clearFilters = () => { setQuery(''); setStatus('all') }
   return <section className="task-list"><div className="panel-heading"><h3>{kind==='patch'?t('最近实验', 'Recent experiments'):t('WSI 任务队列', 'WSI task queue')} <span>{list.length}</span></h3><Button variant="ghost" size="icon" aria-label={t('新建任务', 'New task')} title={t('新建任务', 'New task')} onClick={onNew}><Plus size={16}/></Button></div>
-    <LayoutGroup id={listId}><motion.div className="task-list-items" layoutScroll><AnimatePresence initial={false}>{list.map(task=><motion.button type="button" key={task.id} className={`task-item ${selected===task.id?'selected':''}`} layout={enabled ? 'position' : false} initial={enabled ? { opacity: 0, y: 10 } : false} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: enabled ? .12 : 0 } }} transition={{ duration: enabled ? .28 : 0, ease: [.22, 1, .36, 1] }} whileTap={enabled ? { scale: .985 } : undefined} onClick={()=>onSelect(task.id)} aria-pressed={selected===task.id}>
+    {showFilters && <div className="task-filter-bar">
+      <div className="task-filter-search"><input aria-label={t('筛选任务', 'Filter tasks')} placeholder={t('搜索名称或 ID…', 'Search name or ID…')} value={query} onChange={event => setQuery(event.target.value)} />{query && <button type="button" aria-label={t('清除搜索', 'Clear search')} onClick={() => setQuery('')}>×</button>}</div>
+      <div className="task-filter-status" role="group" aria-label={t('任务状态', 'Task status')}>{[['all', t('全部', 'All')], ['active', t('进行中', 'Active')], ['completed', t('已完成', 'Done')], ['failed', t('失败', 'Failed')]].map(([value, name]) => <button key={value} type="button" aria-pressed={status === value} onClick={() => setStatus(value)}>{name}</button>)}</div>
+    </div>}
+    {showFilters && visible.length === 0 && <p className="list-empty">{t('没有匹配的任务。', 'No matching tasks.')} <button type="button" onClick={clearFilters}>{t('重置筛选', 'Clear filters')}</button></p>}
+    <LayoutGroup id={listId}><motion.div className="task-list-items" layoutScroll><AnimatePresence initial={false}>{visible.map(task=><motion.button type="button" key={task.id} className={`task-item ${selected===task.id?'selected':''}`} layout={enabled ? 'position' : false} initial={enabled ? { opacity: 0, y: 10 } : false} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: enabled ? .12 : 0 } }} transition={{ duration: enabled ? .28 : 0, ease: [.22, 1, .36, 1] }} whileTap={enabled ? { scale: .985 } : undefined} onClick={()=>onSelect(task.id)} aria-pressed={selected===task.id}>
       {selected===task.id && <motion.span className="task-selection-surface" aria-hidden="true" layoutId={enabled ? `task-selection-${kind}` : undefined} transition={enabled ? { type: 'spring', stiffness: 360, damping: 32 } : { duration: 0 }}/>}
       <span className="task-item-top">{kind==='patch'?<FileImage size={15}/>:<FileSpreadsheet size={15}/>}<strong title={taskName(task)}>{taskName(task)}</strong></span><span className="task-item-bottom"><StatusBadge task={task}/><small>{kind==='wsi'?`${task.processed||0}/${task.total||'—'}`:duration(task.elapsed_seconds)}</small></span>
     </motion.button>)}</AnimatePresence></motion.div></LayoutGroup>

@@ -47,13 +47,18 @@ function TaskTime({ value, label: timeLabel, language }: { value?: string | null
   return <div className="rp-time-row"><span>{timeLabel}</span>{' '}<time dateTime={value}>{date.toLocaleString(language === 'zh' ? 'zh-CN' : 'en-US')}</time></div>
 }
 
+function ReferenceMeter({ value, min, max }: { value: unknown; min: number; max: number }) {
+  if (!finite(value)) return null
+  return <div className="rp-reference-meter" aria-hidden="true"><i style={{ width: percentWidth(100 * Math.max(.08, (value - min) / (max - min))) }} /></div>
+}
+
 function Quality({ metrics, isWsi, taskKey }: { metrics: Data; isWsi: boolean; taskKey: string }) {
   const { t } = useI18n()
   const available = finite(metrics.psnr) || finite(metrics.ssim)
   return <Section title={t('重建质量', 'Reconstruction quality')} eyebrow={t('质量', 'QUALITY')}>
     <div className="rp-quality-grid">
-      <div className="rp-metric"><span>PSNR <small>dB</small></span><MetricValue value={metrics.psnr} digits={2} taskKey={taskKey} /></div>
-      <div className="rp-metric"><span>SSIM</span><MetricValue value={metrics.ssim} digits={4} taskKey={taskKey} /></div>
+      <div className="rp-metric"><span>PSNR <small>dB</small></span><MetricValue value={metrics.psnr} digits={2} taskKey={taskKey} /><ReferenceMeter value={metrics.psnr} min={20} max={45} /></div>
+      <div className="rp-metric"><span>SSIM</span><MetricValue value={metrics.ssim} digits={4} taskKey={taskKey} /><ReferenceMeter value={metrics.ssim} min={.5} max={1} /></div>
     </div>
     {available ? <>
       <div className="rp-secondary-metrics">
@@ -65,9 +70,7 @@ function Quality({ metrics, isWsi, taskKey }: { metrics: Data; isWsi: boolean; t
   </Section>
 }
 
-function Storage({ metrics, isWsi, taskKey, protectedTask }: { metrics: Data; isWsi: boolean; taskKey: string; protectedTask: boolean }) {
-  const { t } = useI18n()
-  const { enabled } = useWorkspaceMotion()
+function measureStorage(metrics: Data, isWsi: boolean, protectedTask: boolean) {
   const storage = isWsi ? record(metrics.storage) : metrics
   const source = isWsi ? storage.source_patch_png_bytes : storage.original_image_bytes
   const base = isWsi ? storage.base_png_bytes : storage.base_image_bytes
@@ -78,10 +81,18 @@ function Storage({ metrics, isWsi, taskKey, protectedTask }: { metrics: Data; is
   const total = available ? protectedTask ? payload as number : (base as number) + (latent as number) : 0
   const scale = available ? Math.max(source, total, 1) : 1
   const saving = available && source > 0 ? (1 - total / source) * 100 : undefined
+  const ratio = available && total > 0 && source > 0 ? source / total : undefined
+  return { sourceWidth: available ? percentWidth(source / scale * 100) : undefined, storage, source, base, latent, referenceAvailable, available, total, scale, saving, ratio }
+}
+
+function Storage({ measurement, isWsi, taskKey, protectedTask }: { measurement: ReturnType<typeof measureStorage>; isWsi: boolean; taskKey: string; protectedTask: boolean }) {
+  const { t } = useI18n()
+  const { enabled } = useWorkspaceMotion()
+  const { sourceWidth, storage, source, base, latent, referenceAvailable, available, total, scale, saving, ratio } = measurement
   return <Section title={t('实际存储', 'Actual storage')} eyebrow={protectedTask ? t('加密存储', 'ENCRYPTED') : 'BASE + LATENT'} order={1}>
     {available ? <>
-      {finite(saving) && <motion.div key={taskKey} className="rp-storage-summary" initial={enabled ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: enabled ? .32 : 0 }}><strong>{formatNumber(Math.abs(saving), 1)}<small>%</small></strong><span>{saving >= 0 ? t('存储节省', 'Storage saved') : t('存储增加', 'Storage increased')}</span><small className="rp-size-change">{formatBytes(source)} → {formatBytes(total)}</small></motion.div>}
-      <div className="rp-storage-row"><div><span>{isWsi ? t('源 Patch PNG', 'Source patch PNG') : t('原始上传文件', 'Original upload')}</span><strong>{formatBytes(source)}</strong></div><div className="rp-storage-track"><span className="rp-source-bar" style={{ width: percentWidth(source / scale * 100) }} /></div></div>
+      {finite(saving) && <motion.div key={taskKey} className="rp-storage-summary" initial={enabled ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: enabled ? .32 : 0 }}><strong>{formatNumber(Math.abs(saving), 1)}<small>%</small></strong><span>{saving >= 0 ? t('存储节省', 'Storage saved') : t('存储增加', 'Storage increased')}</span>{finite(ratio) && <span className="rp-ratio" title={t('压缩倍率', 'Compression ratio')}>{formatNumber(ratio, 1)}×</span>}<small className="rp-size-change">{formatBytes(source)} → {formatBytes(total)}</small></motion.div>}
+      <div className="rp-storage-row"><div><span>{isWsi ? t('源 Patch PNG', 'Source patch PNG') : t('原始上传文件', 'Original upload')}</span><strong>{formatBytes(source)}</strong></div><div className="rp-storage-track"><span className="rp-source-bar" style={{ width: sourceWidth }} /></div></div>
       <div className="rp-storage-row"><div><span>{protectedTask ? t('加密数据包', 'Encrypted package') : 'Base + Latent'}</span><strong>{formatBytes(total)}</strong></div><div className="rp-storage-track">{protectedTask ? <span className="rp-latent-bar" style={{ width: percentWidth(total / scale * 100) }}/> : <><span className="rp-base-bar" style={{ width: percentWidth((base as number) / scale * 100) }} /><span className="rp-latent-bar" style={{ width: percentWidth((latent as number) / scale * 100) }} /></>}</div></div>
       {referenceAvailable && <div className="rp-storage-legend"><span><i className="rp-base-dot" />Base <b>{formatBytes(base)}</b></span><span><i className="rp-latent-dot" />Latent <b>{formatBytes(latent)}</b></span></div>}
       {isWsi && nonnegative(storage.reconstruction_bigtiff_bytes) && <div className="rp-detail-row"><span>{t('重建 BigTIFF', 'Reconstructed BigTIFF')}</span><span>{formatBytes(storage.reconstruction_bigtiff_bytes)}</span></div>}
@@ -172,6 +183,9 @@ export function ResultsPanel({ task, serverUrl }: { task?: Task; serverUrl?: str
   const report = record(task?.metrics)
   const isWsi = task?.kind === 'wsi'
   const metrics = isWsi ? record(report.metrics) : report
+  const protectedTask = task?.protection?.status === 'protected'
+  const measurement = measureStorage(report, isWsi, protectedTask)
+  const { saving, ratio } = measurement
   const downloads = downloadsFor(task, t)
   const reportPath = isWsi ? task?.results?.report_url : downloads.find(item => item.report)?.url
   const reportHref = reportPath ? appUrl(reportPath) : undefined
@@ -181,6 +195,11 @@ export function ResultsPanel({ task, serverUrl }: { task?: Task; serverUrl?: str
   return <aside className="rp-panel" aria-label={t('分析结果与文件', 'Analysis results and files')}>
     <div className="rp-panel-heading"><span className="rp-panel-icon"><ChartNoAxesCombined size={18} /></span><div><h2>{t('结果与洞察', 'Results & insights')}</h2><p>{t('质量、存储与表征', 'Quality, storage and features')}</p></div>{task?.status === 'completed' && <motion.span className="rp-complete" initial={enabled ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: enabled ? .3 : 0 }}>{t('已完成', 'Completed')}</motion.span>}</div>
     {!task && <div className="rp-intro">{t('选择或提交任务，在这里查看重建质量、存储与分析结果。', 'Select or submit a task to explore reconstruction quality, storage and analysis results.')}</div>}
+    {task?.status === 'completed' && (finite(metrics.psnr) || finite(saving)) && <div className="rp-glance">
+      {finite(metrics.psnr) && <span>PSNR {formatNumber(metrics.psnr, 2)} dB</span>}
+      {finite(saving) && <span>{saving >= 0 ? t('节省', 'Saved') : t('增加', 'Increased')} {Math.abs(saving).toFixed(1)}%</span>}
+      {finite(ratio) && <span>{formatNumber(ratio, 1)}×</span>}
+    </div>}
     <Tabs value={tab} onValueChange={setTab} className="rp-tabs">
       <LiquidGlass className="rp-tabs-glass" refraction={10}>
         <TabsList aria-label={t('结果面板', 'Results panel')}>{[{ value: 'analysis', label: t('分析', 'Analysis') }, { value: 'files', label: t('文件', 'Files') }, { value: 'details', label: t('详情', 'Details') }].map(item => <TabsTrigger value={item.value} key={item.value}>
@@ -190,7 +209,7 @@ export function ResultsPanel({ task, serverUrl }: { task?: Task; serverUrl?: str
       </LiquidGlass>
       <TabsContent value="analysis">
     <Quality metrics={metrics} isWsi={isWsi} taskKey={task?.id || 'empty'} />
-    <Storage metrics={report} isWsi={isWsi} taskKey={task?.id || 'empty'} protectedTask={task?.protection?.status === 'protected'} />
+    <Storage measurement={measurement} isWsi={isWsi} taskKey={task?.id || 'empty'} protectedTask={protectedTask} />
     {isWsi ? <Downstream task={task} report={report} /> : <Feature task={task} metrics={metrics} />}
       </TabsContent><TabsContent value="files">
     <Section title={t('导出文件', 'Export files')} eyebrow={downloads.length ? t(`${downloads.length} 项已就绪`, `${downloads.length} READY`) : t('导出', 'EXPORT')}>

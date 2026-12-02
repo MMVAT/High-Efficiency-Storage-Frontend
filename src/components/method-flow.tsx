@@ -7,6 +7,8 @@ import './method-flow-motion.css'
 
 interface FlowBox { left: number; top: number; right: number; bottom: number; x: number; y: number }
 interface FlowRoutes { width: number; height: number; input: string; branches: string[] }
+type FlowNode = 'input' | 'encoding' | 'reconstruct' | 'represent'
+const routeEnds: FlowNode[] = ['input', 'reconstruct', 'represent']
 type Point = [number, number]
 
 // Use layout coordinates so entrance transforms never move the connection ends.
@@ -51,6 +53,17 @@ export function MethodFlow({ enabled }: { enabled: boolean }) {
   const visible = useInView(flow, { amount: .12 })
   const entered = useInView(flow, { amount: .12, once: true })
   const [routes, setRoutes] = useState<FlowRoutes | null>(null)
+  const [activeNode, setActiveNode] = useState<FlowNode | null>(null)
+  const callouts = {
+    input: t('1024² RGB 病理图块 → 共享编码器', '1024² RGB pathology patch → shared encoder'),
+    encoding: t('病理图块 → 空间标记与 CLS 向量', 'Pathology patch → spatial tokens and a CLS vector'),
+    reconstruct: t('128² 底图与量化潜变量 → 重建图块', '128² base image and quantized latent → reconstructed patch'),
+    represent: t('量化前 CLS 向量 → 每个图块一行 768 维特征', 'Pre-quantization CLS → one 768-D feature row per patch'),
+  }
+  const nodeClass = (node: FlowNode) => !activeNode ? '' : activeNode === node ? ' is-highlighted' : ' is-dimmed'
+  const selector = (node: FlowNode, label: string) => <button type="button" className="flow-node-select"
+    aria-label={label} aria-pressed={activeNode === node} aria-controls="method-inspector-text"
+    onClick={() => setActiveNode(previous => previous === node ? null : node)} />
   const playing = enabled && visible
   const reveal = !enabled || entered
 
@@ -114,14 +127,16 @@ export function MethodFlow({ enabled }: { enabled: boolean }) {
           <svg className="method-flow-routes" viewBox={`0 0 ${routes.width} ${routes.height}`}
             aria-hidden="true" focusable="false" preserveAspectRatio="none">
             {[routes.input, ...routes.branches].map((route, index) => (
-              <g key={index} className={index === 0 ? 'method-flow-route-input' : 'method-flow-route-branch'}>
+              <g key={index} className={(index === 0 ? 'method-flow-route-input' : 'method-flow-route-branch') +
+                (!activeNode ? '' : activeNode === 'encoding' || activeNode === routeEnds[index] ? ' is-highlighted' : ' is-dimmed')}>
                 <path className="method-flow-route" d={route} />
                 <path className="method-flow-signal" d={route} pathLength={100} />
               </g>
             ))}
           </svg>
         )}
-        <motion.div className="flow-input" {...entrance(0)}>
+        <motion.div className={'flow-input' + nodeClass('input')} {...entrance(0)}>
+          {selector('input', t('病理 Patch', 'Pathology Patch'))}
           <span className="method-flow-node-glow" aria-hidden="true" />
           <span className="flow-step">{t('01 / 输入', '01 / INPUT')}</span>
           <FileImage size={28} strokeWidth={1.5} aria-hidden="true" />
@@ -130,7 +145,8 @@ export function MethodFlow({ enabled }: { enabled: boolean }) {
           <small>1024 × 1024 RGB</small>
         </motion.div>
         <ArrowRight className="flow-arrow" size={22} strokeWidth={1.5} aria-hidden="true" />
-        <motion.div className="flow-encoding-shell" {...entrance(.12)}>
+        <motion.div className={'flow-encoding-shell' + nodeClass('encoding')} {...entrance(.12)}>
+          {selector('encoding', 'CONCH ViT-B/16')}
           <LiquidGlass className="flow-encoding" contentClassName="flow-encoding-content" refraction={12}>
             <span className="method-flow-node-glow" aria-hidden="true" />
             <span className="flow-step">{t('02 / 共享编码器', '02 / SHARED ENCODER')}</span>
@@ -142,17 +158,26 @@ export function MethodFlow({ enabled }: { enabled: boolean }) {
           </LiquidGlass>
         </motion.div>
         <div className="flow-branches">
-          <motion.article className="flow-branch" {...entrance(.24)}>
+          <motion.article className={'flow-branch' + nodeClass('reconstruct')} {...entrance(.24)}>
+            {selector('reconstruct', t('图像重建', 'Image reconstruction'))}
             <span className="method-flow-node-glow" aria-hidden="true" />
             <div className="flow-branch-icon"><ScanLine size={23} strokeWidth={1.5} aria-hidden="true" /></div>
             <div><span className="flow-step">{t('03A / 图像重建', '03A / RECONSTRUCT')}</span><h3>{t('图像重建', 'Image reconstruction')}</h3><p>{t('128² PNG Base + 16×32×32 uint8 Latent → DAT', '128² PNG Base + 16×32×32 uint8 latent → DAT')}</p><small>{t('对照原图检查组织细节，用 PSNR 和 SSIM 衡量重建质量。', 'Compare tissue detail with the original and measure fidelity using PSNR and SSIM.')}</small></div>
           </motion.article>
-          <motion.article className="flow-branch" {...entrance(.32)}>
+          <motion.article className={'flow-branch' + nodeClass('represent')} {...entrance(.32)}>
+            {selector('represent', t('语义表征', 'Semantic representation'))}
             <span className="method-flow-node-glow" aria-hidden="true" />
             <div className="flow-branch-icon"><Network size={23} strokeWidth={1.5} aria-hidden="true" /></div>
             <div><span className="flow-step">{t('03B / 语义表征', '03B / REPRESENT')}</span><h3>{t('语义表征', 'Semantic representation')}</h3><p>{t('量化前的 CLS → 768 维特征', 'Pre-quantization CLS → 768-D feature')}</p><small>{t('每个 Patch 生成一行，可导出整张切片的特征矩阵。', 'Export one feature row per patch as a slide matrix.')}</small></div>
           </motion.article>
         </div>
+      </div>
+      <div className="method-flow-inspector" aria-live="polite">
+        <span id="method-inspector-text">{activeNode ? callouts[activeNode] : t('选择节点，查看输入与输出。', 'Select a stage to inspect its input and output.')}</span>
+        {activeNode && <button type="button" onClick={() => {
+          flow.current?.querySelector<HTMLButtonElement>('.flow-node-select[aria-pressed="true"]')?.focus()
+          setActiveNode(null)
+        }}>{t('清除选择', 'Clear selection')}</button>}
       </div>
     </section>
   )

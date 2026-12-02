@@ -234,3 +234,12 @@
   .flow-branch p,
   .flow-branch small { font-size: 13px; }
 }
+
+.flow-node-select { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
+.flow-encoding-shell { border-radius: 20px; }
+.flow-node-select:focus-visible { outline: 3px solid #673e83; outline-offset: 2px; }
+.is-highlighted > .flow-node-select { box-shadow: inset 0 0 0 2px #956ba9; }
+.method-flow .is-dimmed:not(g) { filter: saturate(.55) contrast(.93); }
+.method-flow-inspector { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; min-height: 44px; padding: 8px 14px; margin-top: 14px; border-inline-start: 2px solid #b297c1; color: #594764; background: #f6f2f8; font-size: 13px; }
+.method-flow-inspector button { padding: 4px 8px; color: inherit; border: 0; background: transparent; text-decoration: underline; cursor: pointer; }
+@media (forced-colors: active) { .is-highlighted > .flow-node-select { border: 2px solid Highlight; } .flow-node-select:focus-visible { outline-color: Highlight; } .method-flow .is-dimmed:not(g) { filter: none; } }

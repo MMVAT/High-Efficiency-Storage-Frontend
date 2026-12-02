@@ -101,6 +101,8 @@ export function ArtifactViewer({
   const detailImage = useBufferedImage(detail?.source, resetKey)
   const [mode, setMode] = useState<ViewMode>(initialMode)
   const [split, setSplit] = useState(50)
+  const [splitDragging, setSplitDragging] = useState(false)
+  const [presetMoving, setPresetMoving] = useState(false)
   const [viewport, setViewport] = useState<Viewport>(INITIAL_VIEWPORT)
   const [stageSize, setStageSize] = useState({ width: 640, height: 480 })
   const [dragging, setDragging] = useState(false)
@@ -142,6 +144,8 @@ export function ArtifactViewer({
   useEffect(() => {
     setViewport(INITIAL_VIEWPORT)
     setMode(initialMode)
+    setSplitDragging(false)
+    setPresetMoving(false)
     setSplit(50)
     setDragging(false)
     dragRef.current = null
@@ -206,9 +210,9 @@ export function ArtifactViewer({
     return { zoom: next.zoom, x: clamp(next.x, -limitX, limitX), y: clamp(next.y, -limitY, limitY) }
   }, [fitWidth, fitHeight, stageSize.width, stageSize.height, canvasPadding])
 
-  const changeZoom = useCallback((factor: number, focalX = 0, focalY = 0) => {
+  const changeZoom = useCallback((factor: number, focalX = 0, focalY = 0, targetZoom?: number) => {
     setViewport(previous => {
-      const zoom = clamp(previous.zoom * factor, 0.25, 8)
+      const zoom = clamp(targetZoom ?? previous.zoom * factor, 0.25, 8)
       const ratio = zoom / previous.zoom
       return constrain({ zoom, x: focalX - (focalX - previous.x) * ratio, y: focalY - (focalY - previous.y) * ratio })
     })
@@ -263,6 +267,10 @@ export function ArtifactViewer({
     const renderedWidth = fitWidth * viewport.zoom
     const imageLeft = bounds.left + bounds.width / 2 + viewport.x - renderedWidth / 2
     setSplit(clamp((clientX - imageLeft) / renderedWidth * 100, 0, 100))
+  }
+  const endSplitDrag = () => {
+    splitDragRef.current = null
+    setSplitDragging(false)
   }
   const stageKeyboard = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget || !hasImage) return
@@ -331,18 +339,19 @@ export function ArtifactViewer({
           <button type="button" className="av-icon-button" aria-label={t('缩小图像', 'Zoom out')} title={t('缩小 · −', 'Zoom out · −')} disabled={!hasImage || viewport.zoom <= 0.25} onClick={() => changeZoom(0.8)}><ZoomOut size={16} /></button>
           <button type="button" className="av-fit-button" disabled={!hasImage} title={t('适应画布 · 0', 'Fit to canvas · 0')} aria-label={t('重置为适应画布', 'Reset to fit canvas')} onClick={() => setViewport(INITIAL_VIEWPORT)}><Scan size={14} /><span>{Math.round(viewport.zoom * 100)}%</span></button>
           <button type="button" className="av-icon-button" aria-label={t('放大图像', 'Zoom in')} title={t('放大 · +', 'Zoom in · +')} disabled={!hasImage || viewport.zoom >= 8} onClick={() => changeZoom(1.25)}><ZoomIn size={16} /></button>
+          {[2, 4].map(zoom => <button key={zoom} type="button" className="av-preset" disabled={!hasImage} aria-pressed={viewport.zoom === zoom} onClick={() => { setPresetMoving(viewport.zoom !== zoom); changeZoom(1, 0, 0, zoom) }}>{zoom}×</button>)}
           {compact && <button className="av-icon-button av-fullscreen" type="button" onClick={() => void toggleFullscreen()} aria-label={isFullscreen ? t('退出全屏查看', 'Exit fullscreen') : t('全屏查看', 'View fullscreen')} title={isFullscreen ? t('退出全屏 · Esc', 'Exit fullscreen · Esc') : t('全屏查看', 'View fullscreen')}>{isFullscreen ? <Minimize size={16} /> : <Maximize size={16} />}</button>}
         </LiquidGlass>
       </div>
       <div ref={stageRef} className={`av-stage${dragging ? ' av-dragging' : ''}${hasImage ? ' av-has-image' : ''}${onRegionSelect ? ' av-selectable' : ''}`} tabIndex={hasImage ? 0 : -1} aria-label={onRegionSelect ? t('图像画布。点击图像区域查看对应 Patch，Enter 键选择画布中心。拖动或方向键平移，滚轮或加减键缩放，0 键适应画布。', 'Image canvas. Click a region to inspect its Patch, or press Enter to select the canvas center. Drag or use arrow keys to pan, scroll or use plus and minus to zoom, and press 0 to fit.') : t('图像画布。拖动或方向键平移，滚轮或加减键缩放，0 键适应画布。', 'Image canvas. Drag or use arrow keys to pan, scroll or use plus and minus to zoom, and press 0 to fit.')} aria-describedby={onRegionSelect ? selectionDescriptionId : undefined} onPointerDownCapture={event => { if (dragRef.current && dragRef.current.pointer !== event.pointerId) dragRef.current.canSelect = false }} onPointerDown={startPan} onPointerMove={pan} onPointerUp={endPan} onPointerCancel={endPan} onLostPointerCapture={endPan} onKeyDown={stageKeyboard} onDoubleClick={() => setViewport(INITIAL_VIEWPORT)}>
         {hasImage ? (
           <>
-            <div ref={frameRef} className="av-frame" style={frameStyle}>
+            <div ref={frameRef} className={presetMoving ? 'av-frame av-frame--preset' : 'av-frame'} onTransitionEnd={() => setPresetMoving(false)} style={frameStyle}>
               {actualMode === 'detail' && detailImage.image && <img className="av-image" src={detailImage.image.source} alt={t(`${detail?.label || title}预览`, `${detail?.label || title} preview`)} draggable={false} />}
               {(actualMode === 'reconstruction' || actualMode === 'compare') && displayedReconstruction && <img className="av-image" src={displayedReconstruction.source} alt={t('重建图像预览', 'Reconstruction preview')} draggable={false} />}
               {(actualMode === 'original' || actualMode === 'compare') && displayedOriginal && <img className="av-image" style={actualMode === 'compare' ? { clipPath: `inset(0 ${100 - split}% 0 0)` } : undefined} src={displayedOriginal.source} alt={t('原始图像预览', 'Original image preview')} draggable={false} />}
               {onRegionSelect && selectedRegion && <div className={`av-selection${selectionPending ? ' av-selection-pending' : ''}`} aria-hidden="true" style={{ left: `${selectedRegion.x * 100}%`, top: `${selectedRegion.y * 100}%`, width: `${selectedRegion.width * 100}%`, height: `${selectedRegion.height * 100}%` }} />}
-              {actualMode === 'compare' && <div className="av-divider" aria-hidden="true" onPointerDown={event => { event.stopPropagation(); event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); splitDragRef.current = event.pointerId; moveSplit(event.clientX) }} onPointerMove={event => { if (splitDragRef.current === event.pointerId) { event.stopPropagation(); moveSplit(event.clientX) } }} onPointerUp={() => { splitDragRef.current = null }} onPointerCancel={() => { splitDragRef.current = null }} onLostPointerCapture={() => { splitDragRef.current = null }}><span><MoveHorizontal size={17} /></span></div>}
+              {actualMode === 'compare' && <div className={splitDragging ? 'av-divider av-divider--active' : 'av-divider'} onDoubleClick={event => { event.stopPropagation(); setSplit(50) }} aria-hidden="true" onPointerDown={event => { event.stopPropagation(); event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); setSplitDragging(true); splitDragRef.current = event.pointerId; moveSplit(event.clientX) }} onPointerMove={event => { if (splitDragRef.current === event.pointerId) { event.stopPropagation(); moveSplit(event.clientX) } }} onPointerUp={endSplitDrag} onPointerCancel={endSplitDrag} onLostPointerCapture={endSplitDrag}><span><MoveHorizontal size={17} />{splitDragging && <b className="av-divider-value">{Math.round(split)}%</b>}</span></div>}
             </div>
             <div className="av-image-label av-image-label-left">{actualMode === 'compare' ? t('原始图像', 'Original') : modeLabel}</div>
             {actualMode === 'compare' && <div className="av-image-label av-image-label-right">{t('重建图像', 'Reconstruction')}</div>}
@@ -357,7 +366,7 @@ export function ArtifactViewer({
       </div>
       {onRegionSelect && <div id={selectionDescriptionId} className="av-screenreader" role="status" aria-live="polite">{selectionPending ? t('正在读取所选区域的 Patch 图像。', 'Loading Patch images for the selected region.') : selectedRegion ? t(`已选择图像区域：左侧 ${Math.round(selectedRegion.x * 100)}%，顶部 ${Math.round(selectedRegion.y * 100)}%。对应 Patch 图像显示在下方。`, `Selected image region: ${Math.round(selectedRegion.x * 100)}% from the left and ${Math.round(selectedRegion.y * 100)}% from the top. The corresponding Patch images appear below.`) : t('点击 Whole-slide 图像中的区域，在下方查看对应 Patch。', 'Click a region in the whole-slide image to view its Patch below.')}</div>}
       <footer className="av-footer">
-        <div className="av-view-note"><span>{hasImage ? modeLabel : t('等待图像', 'Waiting for images')}</span>{enableSuperResolution && srEnabled && <span className="av-enhancement-caption">{srRequested ? t(`SwinIR ×${srScale} · 模型推断细节`, `SwinIR ×${srScale} · Model-inferred detail`) : t('提交 Patch 后生成增强预览', 'Submit a Patch to generate the enhanced preview')}</span>}<span>{onRegionSelect ? t('点击区域查看 Patch · 拖动平移', 'Click a region for its Patch · Drag to pan') : t('100% = 适应画布', '100% = fit to canvas')}</span></div>
+        <div className="av-view-note"><span>{hasImage ? modeLabel : t('等待图像', 'Waiting for images')}</span>{enableSuperResolution && srEnabled && <span className="av-enhancement-caption">{srRequested ? t(`SwinIR ×${srScale} · 模型推断细节`, `SwinIR ×${srScale} · Model-inferred detail`) : t('提交 Patch 后生成增强预览', 'Submit a Patch to generate the enhanced preview')}</span>}<span>{onRegionSelect ? t('点击区域查看 Patch · 拖动平移', 'Click a region for its Patch · Drag to pan') : t('100% = 适应画布', '100% = fit to canvas')}</span><small className="av-key-cues"><kbd>+ / −</kbd> {t('缩放', 'Zoom')} <kbd>0</kbd> {t('适应', 'Fit')}</small></div>
         {actualMode === 'compare' && hasImage ? <label className="av-compare-control"><span>{t('对比分界', 'Compare split')}</span><input type="range" min="0" max="100" value={split} onChange={event => setSplit(Number(event.target.value))} aria-label={t('原始图像显示比例', 'Original image visibility')} aria-valuetext={t(`原始图像 ${Math.round(split)}%，重建图像 ${100 - Math.round(split)}%`, `Original ${Math.round(split)}%, reconstruction ${100 - Math.round(split)}%`)} /><span className="av-split-value">{Math.round(split)}%</span></label> : <span className="av-interaction-note">{t('拖动平移 · 滚轮缩放', 'Drag to pan · Scroll to zoom')}</span>}
       </footer>
     </div>

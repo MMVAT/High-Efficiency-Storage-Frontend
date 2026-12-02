@@ -52,7 +52,7 @@ export function Pipeline({kind, task, codecVersion}: {kind: Kind; task?: Task; c
     kind === 'wsi' && task.total ? `${task.processed || 0}/${task.total}` : '',
     task.status === 'failed' && task.error ? task.error : '',
   ].filter(Boolean).join(' · ') : ''
-  return <section className="pipeline" aria-label={t('任务执行流程', 'Task execution pipeline')} data-task-state={task?.status || 'idle'}>
+  return <section className={task?.status === 'completed' ? 'pipeline pipeline--completed' : 'pipeline'} aria-label={t('任务执行流程', 'Task execution pipeline')} data-task-state={task?.status || 'idle'}>
     <div className="pipeline-heading"><span className="eyebrow">{t('执行流程', 'EXECUTION PIPELINE')}</span><div className="pipeline-timing"><span>{t('总耗时', 'Elapsed')} <b>{duration(task?.elapsed_seconds)}</b></span><span>{t('当前阶段', 'Stage')} <b>{duration(task?.stage_elapsed_seconds)}</b></span></div></div>
     <ol className="pipeline-steps">{sequence.map((step, i) => {
       const state = i < current ? 'done' : i === current ? (task?.status === 'failed' ? 'failed' : 'active') : 'pending'

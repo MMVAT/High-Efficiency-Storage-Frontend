@@ -11,6 +11,7 @@ import './artifact-strip.css'
 
 type LocalizedText = [zh: string, en: string]
 type Item = { key: string; title: LocalizedText; note: LocalizedText }
+const badges: Record<string, string> = { original_url: '1024²', base_url: '128²', base_upsampled_url: '1024²', latent_url: 'Latent', reconstruction_url: 'Recon', feature_url: 'Feat' }
 const patchItems: Item[] = [
   { key: 'original_url', title: ['原始图像', 'Original'], note: ['输入 · 1024 × 1024', 'Input · 1024 × 1024'] },
   { key: 'base_url', title: ['已存储 Base', 'Stored Base'], note: ['实际保存 · 128 × 128', 'Stored image · 128 × 128'] },
@@ -70,6 +71,7 @@ export function ArtifactStrip({ task, kind, loading, error, notice, reconstructi
       return <motion.div className="artifact-tile" key={`${task?.id || 'empty'}-${item.key}`} data-ready={Boolean(url)} initial={enabled ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: enabled ? .36 : 0, delay: enabled ? index * .045 : 0 }}>
         <button type="button" disabled={!url} onClick={event => { triggerRef.current = event.currentTarget; setSelected(item) }} aria-label={t(`放大 ${itemTitle}`, `Enlarge ${itemTitle}`)}>
           {url ? <motion.img key={manual ? `${sample?.x}:${sample?.y}` : 'ready'} initial={enabled ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: enabled ? .28 : 0, delay: enabled ? index * .035 : 0 }} src={url} alt={itemTitle} /> : <div className="artifact-placeholder"><ImageOff size={18} strokeWidth={1} /><span>{placeholder}</span></div>}
+          {url && <span aria-hidden="true" className="artifact-kind-badge">{item.key === 'feature_url' && task?.architecture_version === 20 ? 'CLS' : kind === 'wsi' && item.key === 'original_url' ? 'Patch' : kind === 'wsi' && item.key === 'base_url' ? 'Base' : badges[item.key]}</span>}
           {url && <span className="enlarge-icon"><Maximize2 size={12} /></span>}
         </button><strong>{itemTitle}</strong><small>{t(...item.note)}</small>
       </motion.div>

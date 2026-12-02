@@ -107,6 +107,14 @@ export function HomePage({ workbenchHref = '#/patch', methodHref = '#/method', h
       </section>
 
       <section className="home-explore" id="home-explore" aria-labelledby="home-explore-title">
+        <section className="home-capabilities" aria-label={t('核心技术特性', 'Core capabilities')}>
+          {[
+            ['1024² → 128² + Latent', t('双层轻量化压缩', 'Dual-stream compression')],
+            ['768-D CONCH CLS', t('量化前语义表征', 'Pre-quantization semantics')],
+            ['WSI DeepZoom', t('渐进式全切片阅片', 'Progressive slide viewing')],
+            ['Private Key', t('独立账户密钥保护', 'Per-account key protection')],
+          ].map(([spec, label]) => <div key={spec}><strong>{spec}</strong><span>{label}</span></div>)}
+        </section>
         <Reveal className="home-explore-heading" reduced={still} onScroll>
           <div><span className="home-section-eyebrow">{t('研究路径', 'RESEARCH WORKFLOWS')}</span><h2 id="home-explore-title">{t('从图块重建到切片分析', 'From patch reconstruction to slide analysis')}</h2></div>
           <p>{t('共享 CONCH 编码器提取语义特征，DAT 解码器重建图像。', 'A shared CONCH encoder extracts features; a DAT decoder reconstructs the image.')}<br />{t('在工作台对照原图与重建图，查看实测存储量。', 'Compare the reconstruction with the original and inspect measured file sizes.')}</p>

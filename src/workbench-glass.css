@@ -235,3 +235,21 @@
   .workspace-mode .source-panel, .workspace-mode .experiment-panel, .workspace-mode .pipeline { border: 1px solid CanvasText; background: Canvas; box-shadow: none; }
   .workspace-mode .run-button { color: ButtonText; border: 1px solid ButtonText; }
 }
+
+.workspace-pane-toggles { display: none; }
+@media (min-width: 1181px) {
+  .workspace-controls, .workspace-pane-toggles { display: flex; align-items: center; gap: 5px; }
+  .workspace-grid[data-left-collapsed] > .source-panel, .workspace-grid[data-right-collapsed] > .analysis-panel { display: none; }
+  .workspace-mode .workspace-grid[data-left-collapsed] { grid-template-columns: minmax(0, 1fr) var(--insights-width, 304px); }
+  .workspace-mode .workspace-grid[data-right-collapsed] { grid-template-columns: var(--input-width, 248px) minmax(0, 1fr); }
+  .workspace-mode .workspace-grid[data-left-collapsed][data-right-collapsed] { grid-template-columns: minmax(0, 1fr); }
+  .workspace-mode .pipeline--completed { padding-block: 11px 9px; margin-block: 16px 14px; }
+}
+@media (min-width: 1600px) { .workspace-grid { --input-width: 265px; --insights-width: 329px; } }
+.task-filter-bar { display: grid; gap: 6px; margin-bottom: 9px; }
+.task-filter-search { display: flex; border: 1px solid #ddcfe4; border-radius: 9px; padding: 3px 6px; background: #fff; }
+.task-filter-search input { min-width: 0; flex: 1; border: 0; padding: 3px; background: transparent; font: inherit; }
+.task-filter-search button, .task-filter-status button { border: 0; border-radius: 99px; background: transparent; color: #61466e; }
+.task-filter-status { display: flex; flex-wrap: wrap; gap: 3px; }
+.task-filter-status button { padding: 3px 6px; font-size: 12px; }
+.task-filter-status button[aria-pressed=true] { background: #eae0f0; font-weight: 600; }

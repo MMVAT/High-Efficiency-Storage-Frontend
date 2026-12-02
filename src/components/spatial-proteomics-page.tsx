@@ -32,7 +32,14 @@ export function SpatialProteomicsPage({ capability }: { capability?: SpatialProt
       </div>
       <div className="spatial-hero-art" aria-hidden="true">
         <div className="spatial-grid"><span /><span /><span /><span /><span /><span /><span /><span /><span /></div>
+        <svg className="spatial-channels" viewBox="0 0 100 100" focusable="false">
+          <g className="channel-rose"><ellipse cx="47" cy="48" rx="33" ry="21" transform="rotate(-28 47 48)" />
+            {[[17,58],[22,48],[24,52],[62,24],[67,25],[71,29]].map(([x,y]) => <circle key={x} cx={x} cy={y} r="1.1" />)}</g>
+          <g className="channel-sage"><ellipse cx="54" cy="49" rx="27" ry="33" transform="rotate(-28 54 49)" />
+            {[[34,23],[31,29],[37,25],[75,61],[79,57],[73,66]].map(([x,y]) => <circle key={x} cx={x} cy={y} r="1.1" />)}</g>
+        </svg>
         <div className="spatial-art-center"><Map size={31} strokeWidth={1.15} /><span>SPATIAL<br />PROTEIN</span></div>
+        <div className="spatial-channel-legend" aria-hidden="true"><span>H&amp;E</span><span>Marker A</span><span>Marker B</span><span>Coords</span></div>
         <i className="spatial-orbit spatial-orbit-one" /><i className="spatial-orbit spatial-orbit-two" />
       </div>
     </section>

@@ -153,3 +153,5 @@
   .av-artifacts.artifact-section { background: #fcf9fd; }
   .artifact-dialog.av-artifact-dialog { background: #fcf9fd!important; }
 }
+
+.artifact-kind-badge { position: absolute; inset: 4px auto auto 4px; padding: 1px 5px; border-radius: 6px; background: #392a42d9; color: #fff; font: 600 10px/1.5 system-ui; pointer-events: none; }

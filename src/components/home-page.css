@@ -256,3 +256,11 @@
   .home-explore-heading > p { font-size: 13px; }
   .home-colophon > span:last-child { font-size: 10px; }
 }
+
+.home-capabilities { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; margin: 0 0 clamp(32px,5vw,72px); }
+.home-capabilities > div { display: grid; align-content: center; gap: 5px; padding: 12px clamp(12px,2vw,30px); border: 1px solid #ded4e5; border-radius: 24px; background: linear-gradient(125deg,#fff,#f4eef8bb); }
+.home-capabilities strong { font: 600 clamp(12px,1vw,15px)/1.45 ui-monospace,monospace; font-variant-numeric: tabular-nums; color: #513d5c; }
+.home-capabilities span { font-size: 13px; line-height: 1.5; color: #695a73; }
+@media (max-width: 1000px) { .home-capabilities { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (prefers-reduced-transparency: reduce) { .home-capabilities > div { background: #faf7fc; } }
+@media (forced-colors: active) { .home-capabilities > div { border-color: CanvasText; } }

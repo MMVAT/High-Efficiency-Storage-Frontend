@@ -147,3 +147,9 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .rp-panel { background: #fcfafd; } }
 @media (prefers-reduced-transparency: reduce) { .rp-panel { background: #fcfafd; -webkit-backdrop-filter: none; backdrop-filter: none; } .rp-tabs-glass { --liquid-glass-tint: #f0e8f5; } }
 @media (forced-colors: active) { .rp-panel, .rp-metric, .rp-prediction, .rp-feature-stats > div, .rp-downloads .rp-download { color: CanvasText; background: Canvas; border-color: CanvasText; box-shadow: none; } .rp-storage-track, .rp-probability-track { border: 1px solid CanvasText; } .rp-storage-track > span, .rp-probability-track > span { background: Highlight; } }
+
+.rp-glance { display: flex; align-items: center; margin: 0 0 10px; padding: 7px 9px; border-radius: 10px; background: #f6f1f8; color: #594361; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow-x: auto; }
+.rp-glance span + span::before { content: '·'; margin-inline: 5px; }
+.rp-ratio { font-weight: 650; font-variant-numeric: tabular-nums; }
+.rp-reference-meter { height: 3px; margin-top: 8px; border-radius: 3px; background: #e6ddea; }
+.rp-reference-meter i { display: block; height: 100%; border-radius: inherit; background: #a480b4; }
