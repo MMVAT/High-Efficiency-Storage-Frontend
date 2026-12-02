@@ -35,3 +35,22 @@
 .spatial-next { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 27px auto 0; color: #977da3; font-size: 11px; }
 .spatial-next svg:first-child { color: #b28eb9; }
 @media (max-width: 800px) { .spatial-page { padding: 30px 18px 45px; } .spatial-hero { grid-template-columns: 1fr; min-height: 0; gap: 42px; } .spatial-hero-copy h1 { font-size: clamp(33px, 10vw, 46px); } .spatial-hero-art { width: min(100%, 370px); } .spatial-workflow { padding: 23px 18px; } .spatial-section-heading { grid-template-columns: 1fr; gap: 12px; } .spatial-section-heading h2 { font-size: 22px; } .spatial-workflow-grid { grid-template-columns: 1fr; } .spatial-workflow-grid article { min-height: 135px; } }
+
+/* Reserved capability page. Its status should be immediately scannable while
+   the illustration remains the visual anchor. */
+.spatial-hero-copy > p { font-size: 16px; line-height: 1.9; color: #6f5c79; }
+.spatial-status-card strong { font-size: 14px; }
+.spatial-status-card small,
+.spatial-capability-message { font-size: 12px; line-height: 1.75; }
+.spatial-art-center span,
+.spatial-step { font-size: 11px; }
+.spatial-section-heading p,
+.spatial-workflow-grid p { font-size: 13px; line-height: 1.8; }
+.spatial-workflow-grid h3 { font-size: 15px; }
+.spatial-next { font-size: 13px; }
+
+@media (max-width: 800px) {
+  .spatial-hero-copy > p { font-size: 14px; }
+  .spatial-section-heading p,
+  .spatial-workflow-grid p { font-size: 13px; }
+}

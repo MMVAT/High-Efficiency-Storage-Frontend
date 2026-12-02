@@ -23,3 +23,7 @@ The workspace uses the existing Motion runtime and Motion Primitives patterns (A
 ## Method motion patterns
 
 The method page uses locally authored AnimatedGroup/InView, Spotlight and border-trail patterns inspired by Motion Primitives, implemented with the existing Motion runtime in `method-motion.tsx`, `method-motion.css` and `method-flow.tsx`. SVG traces follow responsive layout measurements to illustrate the conceptual input → encoding → reconstruction/representation paths. Viewport and document visibility gate loops; scientific images and values stay unchanged. The sole playback control on the homepage now governs the homepage, workbench and method page with one persistent preference. No new dependency or external resource is requested.
+
+## Interface typography
+
+Instrument Sans is distributed under the SIL Open Font License 1.1. The bundled Latin variable font comes from Fontsource 5.3.0. The full license is in `public/assets/InstrumentSans-OFL.txt`.

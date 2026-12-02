@@ -107,3 +107,45 @@
 .input-source-roots a { display: block; margin-top: 9px; color: #795889; }
 .task-context { min-height: 22px; height: auto; flex-wrap: wrap; }
 .account-form input.sr-only { width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; }
+
+/* Account screens need the clearest reading scale because they contain
+   credentials, paths and security decisions. */
+.account-page .eyebrow { font-size: 11px; letter-spacing: 1.65px; }
+.account-page p,
+.account-page .account-lede,
+.account-page .account-hint,
+.account-page .account-footnote { font-size: 14px; line-height: 1.8; }
+.account-notice,
+.account-form label,
+.admin-confirm label,
+.account-text-link { font-size: 13px; }
+.account-form input,
+.account-form select,
+.account-form textarea,
+.admin-confirm input { font-size: 14px; }
+.account-form textarea { font-size: 12px; }
+.login-assurance b,
+.login-assurance span { font-size: 13px; }
+.login-assurance span { font-size: 12px; }
+.account-facts > div,
+.account-roots h3,
+.account-roots li,
+.admin-summary > span,
+.admin-search input,
+.admin-user-name > b,
+.admin-user-name > span,
+.admin-key,
+.admin-confirm p,
+.task-protection { font-size: 13px; }
+.account-status,
+.admin-user-name small { font-size: 11px; }
+
+@media (max-width: 760px) {
+  .account-page p,
+  .account-page .account-lede,
+  .account-page .account-hint,
+  .account-page .account-footnote { font-size: 13px; }
+  .account-form label,
+  .admin-confirm label,
+  .account-text-link { font-size: 13px; }
+}

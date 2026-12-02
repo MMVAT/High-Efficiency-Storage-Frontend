@@ -1,0 +1,16 @@
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./assets/fonts/instrument-sans-latin.woff2") format("woff2");
+}
+
+:root {
+  --font-ui: "Instrument Sans", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-data: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--font-ui);
+}
+
+body, button, input, select, textarea { font-family: var(--font-ui); }
+code, pre, .mono, .context-path, .rp-task-id { font-family: var(--font-data); }

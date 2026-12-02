@@ -228,3 +228,31 @@
   .home-page:not([data-motion-preference=play]) .home-patch-layer.layer-front { transform: translate(17px, -5px) rotate(6deg); }
   .home-page:not([data-motion-preference=play]) :is(.home-contour-flow, .home-network-flow, .home-cta-glint, .home-slide-glint) { display: none; }
 }
+
+/* Public landing page reading scale. Keep specimen visuals quiet so the
+   headline and actions carry the first decision. */
+.home-eyebrow { font-size: 11px; letter-spacing: 1.7px; }
+.home-description { font-size: 14px; line-height: 1.8; color: #6f5c79; }
+.home-action-note { font-size: 11px; letter-spacing: .45px; }
+.home-specimen b { font-size: 12px; }
+.home-specimen small { font-size: 10px; }
+.home-scroll-cue span { font-size: 10px; }
+.home-motion-control { font-size: 12px; }
+.home-section-eyebrow { font-size: 10px; }
+.home-explore-heading > p,
+.home-pathway p { font-size: 14px; line-height: 1.8; }
+.home-pathway-top > span,
+.home-pathway-bottom > span { font-size: 10px; }
+.home-colophon > span:first-child { font-size: 9px; }
+.home-colophon > span:last-child { font-size: 11px; }
+
+@media(max-width:760px) {
+  .home-description { font-size: 13px; line-height: 1.85; }
+  .home-action-note { font-size: 10px; letter-spacing: .35px; }
+  .home-specimen b { font-size: 10px; }
+  .home-specimen small { font-size: 11px; letter-spacing: .1px; }
+  .home-motion-control { font-size: 11px; }
+  .home-section-eyebrow { font-size: 9px; letter-spacing: 1px; }
+  .home-explore-heading > p { font-size: 13px; }
+  .home-colophon > span:last-child { font-size: 10px; }
+}

@@ -7,4 +7,5 @@ import './styles.css'
 import './workbench-glass.css'
 import './components/site-header.css'
 import './components/workspace-motion.css'
+import './typography.css'
 ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><MotionConfig reducedMotion="user" transition={{duration:0.22, ease:'easeOut'}}><AuthProvider><App/></AuthProvider></MotionConfig></React.StrictMode>)

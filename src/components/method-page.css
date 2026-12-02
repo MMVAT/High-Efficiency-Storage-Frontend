@@ -192,3 +192,45 @@
   .method-specimen, .method-flow-section, .method-note, .method-boundaries, .flow-input, .flow-branch { background: Canvas; border: 1px solid CanvasText; box-shadow: none; }
   .method-page a { color: LinkText; }
 }
+
+/* Methods are read like a protocol. Make the explanatory copy carry the
+   same visual weight as the diagrams around it. */
+.method-page .eyebrow { font-size: 11px; letter-spacing: 1.45px; }
+.method-copy > p,
+.method-page .section-heading > p,
+.method-boundaries-heading > p,
+.method-reading-guide dd { font-size: 14px; line-height: 1.85; }
+.method-actions a { font-size: 13px; min-height: 49px; }
+.method-specs dd,
+.method-specimen-topline > span,
+.method-specimen-topline > small,
+.flow-step,
+.flow-label,
+.storage-chips,
+.method-note > a,
+.method-research,
+.method-reading-guide dt { font-size: 12px; }
+.specimen-caption > strong,
+.specimen-caption > span,
+.flow-input > small,
+.flow-encoding-content > small,
+.flow-branch p,
+.flow-branch small,
+.method-note p { font-size: 13px; line-height: 1.8; }
+.flow-input > strong,
+.flow-encoding-content > strong { font-size: 16px; }
+.flow-label { letter-spacing: 1px; }
+.method-note h3 { font-size: 19px; }
+
+@media (max-width: 760px) {
+  .method-copy > p,
+  .method-page .section-heading > p,
+  .method-boundaries-heading > p,
+  .method-reading-guide dd { font-size: 13px; }
+  .method-actions a { font-size: 12px; }
+  .method-note p,
+  .flow-input > small,
+  .flow-encoding-content > small,
+  .flow-branch p,
+  .flow-branch small { font-size: 13px; }
+}

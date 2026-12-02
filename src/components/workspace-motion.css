@@ -29,7 +29,7 @@
   .workspace-mode .workspace-bar>.workspace-title { flex: 1 0 calc(100% - 50px); }
   .workspace-controls { order: 3; width: 100%; gap: 9px; margin: 0; }
   .workspace-mode .workspace-controls .workspace-switch-glass { order: 0; flex: 1 1 0; min-width: 0; }
-  .workspace-mode .workspace-controls [role=tab] { min-width: 0; padding-inline: 10px; font-size: 10px; }
+  .workspace-mode .workspace-controls [role=tab] { min-width: 0; padding-inline: 10px; font-size: 13px; }
   .workspace-mode .mobile-input-toggle { order: 2; }
   .workspace-mode[data-workspace-motion=playing] .source-panel.mobile-open { animation: workspace-drawer-arrive .3s cubic-bezier(.2,.75,.25,1) both; }
 }
