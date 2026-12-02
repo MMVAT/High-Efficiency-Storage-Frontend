@@ -25,14 +25,21 @@ export function useTasks(ownerId?: string) {
     const controller = new AbortController(); let timer: ReturnType<typeof setTimeout>
     async function refresh() {
       try {
-        const [list, service] = await Promise.all([ownerId ? request<{tasks:Task[]}>('api/tasks?limit=50', {signal:controller.signal}) : Promise.resolve({tasks: [] as Task[]}), request<ServiceHealth>('health', {signal:controller.signal})])
+        const [list, service] = await Promise.allSettled([ownerId ? request<{tasks:Task[]}>('api/tasks?limit=50', {signal:controller.signal}) : undefined, request<ServiceHealth>('health', {signal:controller.signal})])
         if (controller.signal.aborted) return
-        upsert(list.tasks); setHealth(service); setConnectionFailure(null)
-        setSelected(prev => {
-          const next = {...prev}
-          for (const kind of ['patch', 'wsi'] as Kind[]) if (!(kind in prev)) next[kind] = list.tasks.find(t => t.kind === kind)?.id
-          return next
-        })
+        if (list.status === 'fulfilled' && list.value) {
+          const {tasks} = list.value
+          upsert(tasks)
+          setSelected(prev => {
+            const next = {...prev}
+            for (const kind of ['patch', 'wsi'] as Kind[]) if (!(kind in prev)) next[kind] = tasks.find(t => t.kind === kind)?.id
+            return next
+          })
+        }
+        if (service.status === 'fulfilled') setHealth(service.value)
+        if (list.status === 'rejected') throw list.reason
+        if (service.status === 'rejected') throw service.reason
+        setConnectionFailure(null)
       } catch (error) {if (!controller.signal.aborted) setConnectionFailure({scope:'list',detail:error instanceof Error ? error.message : ''})}
       finally {if (!controller.signal.aborted) {setLoading(false); timer = setTimeout(refresh, 6000)}}
     }

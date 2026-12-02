@@ -46,7 +46,7 @@ async function readyRoute(page: Page, route: Route) {
   await page.evaluate(() => document.fonts.ready)
 }
 
-for (const width of [360, 761, 768, 1440]) {
+for (const width of [360, 761, 768, 1000, 1280, 1440]) {
   test(`shared header remains consistent and navigable across all routes at ${width}px`, async ({ page, baseURL }) => {
     await page.setViewportSize({ width, height: 1000 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -71,13 +71,11 @@ for (const width of [360, 761, 768, 1440]) {
       await expect(page.locator('.site-github')).toHaveAttribute('target', '_blank')
       await expect(page.locator('.site-github')).toHaveAttribute('href', 'https://github.com/MMVAT/High-Efficiency-Storage-Frontend')
       const layout = await headerLayout(page, width)
-      // The homepage owns the language control; the three application routes
-      // keep their identical header layout. Header bounds remain shared by all.
       if (!initialHeader) initialHeader = layout[0]
       for (const property of ['x', 'y', 'width', 'height'] as const) expect(Math.abs(layout[0][property] - initialHeader[property]), `header ${property} must remain consistent`).toBeLessThanOrEqual(1)
-      await expect(page.locator('.site-language')).toHaveCount(route === 'home' ? 1 : 0)
-      if (route !== 'home' && !initialLayout) initialLayout = layout
-      else if (route !== 'home' && initialLayout) for (let index = 0; index < layout.length; index++) {
+      await expect(page.locator('.site-language')).toHaveCount(1)
+      if (!initialLayout) initialLayout = layout
+      else for (let index = 0; index < layout.length; index++) {
         for (const property of ['x', 'y', 'width', 'height'] as const) {
           expect(Math.abs(layout[index][property] - initialLayout[index][property]), `${regionSelectors[index]} ${property} must not jump on ${route}`).toBeLessThanOrEqual(1)
         }

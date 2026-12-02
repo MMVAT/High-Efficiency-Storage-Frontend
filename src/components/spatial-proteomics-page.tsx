@@ -13,16 +13,20 @@ import './spatial-proteomics-page.css'
 export function SpatialProteomicsPage({ capability }: { capability?: SpatialProteomicsCapability }) {
   const { t, language } = useI18n()
   const inferenceReady = capability?.inference_ready ?? false
-  const capabilityMessage = capability?.message || t('空间蛋白能力已登记，等待实验平台和模型接入。', 'Spatial-proteomics capability is registered and awaits assay and model integration.')
+  const fallbackMessage = inferenceReady
+    ? t('推理服务已连接。', 'The inference service is connected.')
+    : t('空间蛋白能力已登记，等待实验平台和模型接入。', 'The module is reserved until the assay platform and model are connected.')
+  const message = capability?.message
+  const capabilityMessage = message && !(language === 'en' && /\p{Script=Han}/u.test(message)) ? message : fallbackMessage
   return <main className="spatial-page" data-language={language} data-inference-ready={String(inferenceReady)} data-module-status={capability?.status || 'unknown'}>
     <section className="spatial-hero" aria-labelledby="spatial-title">
       <div className="spatial-hero-copy">
         <span className="eyebrow"><CircleDot size={11} />{t('空间蛋白 · 预留模块', 'SPATIAL PROTEOMICS · RESERVED MODULE')}</span>
         <h1 id="spatial-title">{t('把蛋白表达放回组织空间。', 'Put protein expression back into tissue context.')}</h1>
-        <p>{t('这里将承接空间蛋白数据的上传、质控、空间表达图和下游分析。当前先保留入口与结果结构，等待确定实验平台和推理模型。', 'This space will host spatial-protein uploads, quality control, spatial expression maps and downstream analysis. The entrance and result structure are reserved while the assay and inference model are being specified.')}</p>
+        <p>{t('本模块规划将蛋白测量值映射到组织切片。接入实验平台与模型后，可在同一流程中完成质控、配准和表达分析。', 'This module will map protein measurements onto tissue sections. Once an assay and model are connected, the workflow will link quality control, registration and expression analysis.')}</p>
         <LiquidGlass className="spatial-status-card">
           <span className="spatial-status-dot" aria-hidden="true" />
-          <div><strong>{inferenceReady ? t('推理服务已就绪', 'Inference service ready') : t('模块已预留', 'Module reserved')}</strong><small>{inferenceReady ? t('可以开始空间蛋白分析', 'Spatial-proteomics analysis is available') : t('尚未接入推理服务', 'Inference service not connected yet')}</small></div>
+          <div><strong>{inferenceReady ? t('推理服务已就绪', 'Inference service ready') : t('模块已预留', 'Module reserved')}</strong><small>{inferenceReady ? t('可以开始空间蛋白分析', 'Spatial-proteomics analysis is available') : t('等待接入实验平台与推理模型', 'Awaiting assay and model integration')}</small></div>
         </LiquidGlass>
         <p className="spatial-capability-message" data-testid="spatial-capability-message" role="status">{capabilityMessage}</p>
       </div>
@@ -33,15 +37,15 @@ export function SpatialProteomicsPage({ capability }: { capability?: SpatialProt
       </div>
     </section>
     <section className="spatial-workflow" aria-labelledby="spatial-workflow-title">
-      <div className="spatial-section-heading"><span className="eyebrow">{t('未来工作流', 'FUTURE WORKFLOW')}</span><h2 id="spatial-workflow-title">{t('从测量到空间表征', 'From measurement to spatial representation')}</h2><p>{t('页面先把数据、图像和分析的边界固定下来，接入模型后可以沿用同一套任务队列和账户保护。', 'The page establishes the boundaries between data, images and analysis so the same task queue and account protection can be reused when a model is connected.')}</p></div>
+      <div className="spatial-section-heading"><span className="eyebrow">{t('未来工作流', 'FUTURE WORKFLOW')}</span><h2 id="spatial-workflow-title">{t('从抗体面板到空间表达图', 'From antibody panel to expression map')}</h2><p>{t('规划中的流程沿用工作台的任务队列与账户保护。', 'The planned workflow will use the workspace task queue and account protections.')}</p></div>
       <div className="spatial-workflow-grid">
-        <article><span className="spatial-step">01</span><Beaker size={21} /><h3>{t('输入与质控', 'Input & QC')}</h3><p>{t('预留抗体面板、坐标、组织图像和测量矩阵的验证入口。', 'Validate antibody panels, coordinates, tissue images and measurement matrices.')}</p></article>
-        <article><span className="spatial-step">02</span><Network size={21} /><h3>{t('空间对齐', 'Spatial alignment')}</h3><p>{t('将蛋白信号与 H&E 或其他组织图像对齐，保留样本和坐标元数据。', 'Align protein signals with H&E or other tissue images while retaining sample and coordinate metadata.')}</p></article>
-        <article><span className="spatial-step">03</span><Database size={21} /><h3>{t('表达矩阵与图层', 'Matrices & layers')}</h3><p>{t('预留可下载的表达矩阵、空间图层和可复现的分析任务。', 'Prepare downloadable expression matrices, spatial layers and reproducible analysis tasks.')}</p></article>
+        <article><span className="spatial-step">01</span><Beaker size={21} /><h3>{t('输入与质控', 'Input & QC')}</h3><p>{t('核对抗体面板、测量矩阵与组织坐标是否匹配。', 'Check that the antibody panel, measurement matrix and tissue coordinates agree.')}</p></article>
+        <article><span className="spatial-step">02</span><Network size={21} /><h3>{t('空间对齐', 'Spatial alignment')}</h3><p>{t('将测量位置配准到组织图像，同时保留样本标识与原始坐标。', 'Register measurement sites to the tissue image while retaining sample IDs and source coordinates.')}</p></article>
+        <article><span className="spatial-step">03</span><Database size={21} /><h3>{t('表达矩阵与图层', 'Matrices & layers')}</h3><p>{t('导出表达矩阵和空间图层，以便复核和重复分析。', 'Export expression matrices and spatial layers for review and repeat analysis.')}</p></article>
       </div>
     </section>
     <section className="spatial-next" aria-label={t('空间蛋白模块状态', 'Spatial proteomics module status')}>
-      <FlaskConical size={19} /><span>{t('下一步：确定数据格式、实验平台和模型接口', 'Next: define the data format, assay platform and model interface')}</span><ArrowRight size={16} />
+      <FlaskConical size={19} /><span>{t('下一步：确认实验平台、输入格式与模型接口', 'Next: confirm the assay platform, input format and model interface')}</span><ArrowRight size={16} />
     </section>
   </main>
 }

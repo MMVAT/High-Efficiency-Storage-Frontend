@@ -29,7 +29,6 @@ export function SiteHeader({ route, health, reconnecting }: SiteHeaderProps) {
   async function signOut() { setBusy(true); setError(''); try { await logout() } catch (error) { setError(error instanceof Error ? error.message : '') } finally { setBusy(false) } }
   const inference = health?.inference_status ?? (health?.model_loaded ? 'ready' : 'not_loaded')
   const service = reconnecting ? 'retrying' : health?.ok ? inference : 'connecting'
-  const codecVersion = health?.architecture_version
   const serviceLabels = {
     not_loaded: t('服务在线 · 模型按需加载', 'Service online · Model loads on demand'),
     ready: t('推理就绪', 'Inference ready'),
@@ -42,11 +41,10 @@ export function SiteHeader({ route, health, reconnecting }: SiteHeaderProps) {
   const serviceLabel = serviceLabels[service]
 
   return (
-    <header className={`app-header site-header${route === 'home' ? ' site-header--home' : ''}`}>
+    <header className="app-header site-header">
       <a className="site-brand" href="#/" aria-label={t('HistoCodec Studio 首页','HistoCodec Studio home')}>
         <span className="site-brand-mark" aria-hidden="true"><Layers3 size={23} strokeWidth={1.5} /></span>
         <span className="site-brand-name">HistoCodec <span>Studio</span></span>
-        {codecVersion && <span className="site-brand-version">V{codecVersion}</span>}
       </a>
 
       <LiquidGlass className="site-nav-glass" refraction={14}>
@@ -67,10 +65,10 @@ export function SiteHeader({ route, health, reconnecting }: SiteHeaderProps) {
       </LiquidGlass>
 
       <div className="site-utilities">
-        {(route === 'home' || route === 'login') && <div className="site-language" role="group" aria-label={t('界面语言','Interface language')}>
+        <div className="site-language" role="group" aria-label={t('界面语言','Interface language')}>
           <button type="button" lang="zh-CN" aria-label="切换为中文" aria-pressed={language === 'zh'} onClick={() => setLanguage('zh')}>中</button>
           <button type="button" lang="en" aria-label="Switch to English" aria-pressed={language === 'en'} onClick={() => setLanguage('en')}>EN</button>
-        </div>}
+        </div>
         <div className={`site-service site-service--${service}`} role="status" aria-label={serviceLabel} title={serviceLabel}>
           <span className="site-service-dot" aria-hidden="true" />
           <span className="site-service-label" aria-hidden="true">{serviceLabel}</span>

@@ -106,8 +106,8 @@ export function MethodFlow({ enabled }: { enabled: boolean }) {
     <section className="method-flow-section" aria-labelledby="method-flow-title"
       data-flow-motion={playing ? 'playing' : 'paused'} data-flow-connected={Boolean(routes)}>
       <div className="section-heading">
-        <div><span className="eyebrow">V20 UNIFIED GPFM</span><h2 id="method-flow-title">{t('共享编码器，两条输出路径', 'One encoder, two output paths')}</h2></div>
-        <p>{t('空间 tokens 用于图像重建，CLS 用于语义表征。', 'Spatial tokens drive reconstruction. CLS provides the semantic feature.')}<br />{t('概念数据流 · 实际执行进度在工作台展示', 'Conceptual data flow · Follow actual progress in the workspace')}</p>
+        <div><span className="eyebrow">{t('统一编码架构', 'UNIFIED ARCHITECTURE')}</span><h2 id="method-flow-title">{t('共享编码器，两条输出路径', 'One encoder, two output paths')}</h2></div>
+        <p>{t('空间标记保留重建所需的局部信息，CLS 向量概括图块的语义。', 'Spatial tokens carry local detail for reconstruction; the CLS vector summarizes the patch.')}<br />{t('概念数据流 · 实际执行进度在工作台展示', 'Conceptual data flow · Follow actual progress in the workspace')}</p>
       </div>
       <div className="method-flow" ref={flow} data-flow-motion={playing ? 'playing' : 'paused'}>
         {routes && (
@@ -145,7 +145,7 @@ export function MethodFlow({ enabled }: { enabled: boolean }) {
           <motion.article className="flow-branch" {...entrance(.24)}>
             <span className="method-flow-node-glow" aria-hidden="true" />
             <div className="flow-branch-icon"><ScanLine size={23} strokeWidth={1.5} aria-hidden="true" /></div>
-            <div><span className="flow-step">{t('03A / 图像重建', '03A / RECONSTRUCT')}</span><h3>{t('图像重建', 'Image reconstruction')}</h3><p>{t('128² PNG Base + 16×32×32 uint8 Latent → DAT', '128² PNG Base + 16×32×32 uint8 latent → DAT')}</p><small>{t('回到像素，查看组织细节与 PSNR / SSIM。', 'Return to pixels to inspect tissue detail and PSNR / SSIM.')}</small></div>
+            <div><span className="flow-step">{t('03A / 图像重建', '03A / RECONSTRUCT')}</span><h3>{t('图像重建', 'Image reconstruction')}</h3><p>{t('128² PNG Base + 16×32×32 uint8 Latent → DAT', '128² PNG Base + 16×32×32 uint8 latent → DAT')}</p><small>{t('对照原图检查组织细节，用 PSNR 和 SSIM 衡量重建质量。', 'Compare tissue detail with the original and measure fidelity using PSNR and SSIM.')}</small></div>
           </motion.article>
           <motion.article className="flow-branch" {...entrance(.32)}>
             <span className="method-flow-node-glow" aria-hidden="true" />

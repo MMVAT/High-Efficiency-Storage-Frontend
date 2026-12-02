@@ -84,7 +84,7 @@ export function WsiInspection({ task }: { task?: Task }) {
       original={artifactUrl(task, 'original_preview_url')}
       reconstruction={artifactUrl(task, 'preview_url')}
       title={t('全切片预览', 'Whole-slide preview')}
-      subtitle={t('点击组织查看对应 Patch · 拖动平移 · 滚轮逐级放大', 'Click tissue to inspect a Patch · Drag to pan · Scroll to zoom into detail')}
+      subtitle={t('点击组织区域查看图块，拖动平移，滚轮缩放。', 'Select tissue to inspect a patch. Drag to pan or scroll to zoom.')}
       emptyLabel={t('提交或选择 WSI 任务，预览会随处理逐步出现', 'Submit or select a WSI task to see previews as processing progresses')}
       onRegionSelect={canvas ? selectRegion : undefined}
       selectedRegion={selectedRegion}

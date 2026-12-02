@@ -26,7 +26,6 @@ function originalManifest(task: Task): string {
 }
 type TaskInputProps = {
   kind: Kind
-  codecVersion?: number
   downstreamConfigured?: boolean
   onSubmitted: (task: Task) => void
   onPreview: (url?: string, selectDraft?: boolean) => void
@@ -34,7 +33,7 @@ type TaskInputProps = {
   submittedPatch?: RefObject<SubmittedPatchFile | null>
 }
 
-export function TaskInput({kind, onSubmitted, onPreview, codecVersion, downstreamConfigured, recovery, submittedPatch}: TaskInputProps) {
+export function TaskInput({kind, onSubmitted, onPreview, downstreamConfigured, recovery, submittedPatch}: TaskInputProps) {
   const { t } = useI18n()
   const { enabled } = useWorkspaceMotion()
   const { user } = useAuth()
@@ -114,7 +113,7 @@ export function TaskInput({kind, onSubmitted, onPreview, codecVersion, downstrea
       </motion.button><input ref={fileInput} type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" className="sr-only" aria-label={t('上传 Patch 图像', 'Upload a patch image')} onChange={e=>pick(e.target.files?.[0])}/>
       {file && <motion.div key={`${file.name}-${file.size}-${file.lastModified}`} className="file-info" initial={enabled ? { opacity: 0, y: 5 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: enabled ? .25 : 0 }}><FileImage size={15}/><span title={file.name}>{file.name}</span><small>{formatBytes(file.size)}</small></motion.div>}
       {missingInput === 'patch' && <p id={recoveryHintId} className="input-hint">{t(`请重新选择${recovery?.task.filename || '原始图像'}，然后重新提交。`, `Select ${recovery?.task.filename || 'the original image'} again, then submit the task.`)}</p>}
-      <p className="input-hint">{t('上传原始病理 Patch，查看编码、重建与语义表征。', 'Upload an original pathology patch to explore encoding, reconstruction and semantic features.')}</p>
+      <p className="input-hint">{t('上传病理图块，比较重建细节并查看语义特征。', 'Upload a tissue patch to compare reconstruction detail and inspect its features.')}</p>
     </> : <>
       <label className="field-label" htmlFor="manifest">{t('服务器清单路径', 'Server manifest path')}</label><textarea ref={manifestInput} id="manifest" required aria-describedby={missingInput === 'wsi' ? recoveryHintId : undefined} value={manifest} onChange={e=>{setManifest(e.target.value);if(e.target.value.trim())setMissingInput(undefined)}} placeholder="/path/to/slide_manifest.csv" spellCheck={false} rows={4}/>
       {missingInput === 'wsi' && <p id={recoveryHintId} className="input-hint">{t('请输入原始清单路径，然后重新提交。', 'Enter the original manifest path, then submit the task.')}</p>}
@@ -124,7 +123,7 @@ export function TaskInput({kind, onSubmitted, onPreview, codecVersion, downstrea
     </>}
     {error && <motion.div className="inline-error" role="alert" initial={enabled ? { opacity: 0, y: -4 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: enabled ? .2 : 0 }}>{errorMessage}</motion.div>}
     <LiquidGlass tone="dark" className={`workspace-run-glass ${submitting || (kind==='patch'?!file:!manifest.trim())?'is-disabled':''}`} refraction={10}><MotionButton type="submit" className="run-button" aria-busy={submitting} whileTap={enabled && !submitting ? { scale: .97 } : undefined} transition={{ duration: enabled ? .15 : 0 }} disabled={submitting || (kind==='patch'?!file:!manifest.trim())}>{submitting ? <LoaderCircle size={14} className="submission-spinner"/> : <Play size={14}/>}<span>{submitting?t('正在提交…', 'Submitting…'):kind==='patch'?t('运行 HistoCodec', 'Run HistoCodec'):t('加入 WSI 队列', 'Add to WSI queue')}</span></MotionButton></LiquidGlass>
-    <p className="input-footnote">{codecVersion && <>V{codecVersion} Codec <span>·</span> </>} {t('V13 密钥保护', 'V13 key protection')}</p>
+    <p className="input-footnote">Codec <span>·</span> {t('密钥保护', 'Key protection')}</p>
   </form>
 }
 export function TaskList({kind,tasks,selected,onSelect,onNew,loading}: {kind:Kind;tasks:Task[];selected?:string;onSelect:(id:string)=>void;onNew:()=>void;loading:boolean}) {

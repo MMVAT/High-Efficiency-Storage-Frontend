@@ -84,7 +84,7 @@ export function ArtifactViewer({
 }: ArtifactViewerProps) {
   const { t } = useI18n()
   const title = providedTitle ?? t('图像观察台', 'Image viewer')
-  const emptyLabel = providedEmptyLabel ?? t('图像生成后将在这里展示', 'Generated images will appear here')
+  const emptyLabel = providedEmptyLabel ?? t('图像就绪后即可在此查看。', 'Images appear here as they become available.')
   const modeLabels = { original: t('原始图像', 'Original'), reconstruction: t('重建图像', 'Reconstruction'), compare: t('左右对比', 'Side-by-side comparison') }
   const [srEnabled, setSrEnabled] = useState(enableSuperResolution)
   const [srScale, setSrScale] = useState<'2' | '4'>('2')

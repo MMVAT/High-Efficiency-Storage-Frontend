@@ -18,14 +18,14 @@ export function Pipeline({kind, task, codecVersion}: {kind: Kind; task?: Task; c
   const sequences = {
     patch: [
       { key: 'input', label: t('校验输入', 'Validate input'), detail: '1024 × 1024 Patch' },
-      { key: 'loading', label: t('加载模型', 'Load model'), detail: version ? `V${version} Codec` : 'Codec' },
+      { key: 'loading', label: t('加载模型', 'Load model'), detail: 'Codec' },
       { key: 'encoding', label: t('编码压缩', 'Encode'), detail: 'Base + Latent' },
       { key: 'decoding', label: t('图像重建', 'Reconstruct'), detail: t('重建图像', 'Reconstruction') },
       { key: 'analysis', label: t('质量与表征', 'Analyze'), detail: t('质量指标与语义特征', 'Metrics & features') },
     ],
     wsi: [
       { key: 'manifest', label: t('读取清单', 'Read manifest'), detail: t('WSI 清单', 'WSI manifest') },
-      { key: 'loading', label: t('加载模型', 'Load model'), detail: version ? `V${version} Codec` : 'Codec' },
+      { key: 'loading', label: t('加载模型', 'Load model'), detail: 'Codec' },
       { key: 'reconstructing', label: t('逐批重建', 'Reconstruct'), detail: t('整张切片的 Patch', 'Whole-slide patches') },
       { key: 'exporting', label: t('导出切片', 'Export slide'), detail: t('BigTIFF 与语义特征', 'BigTIFF & features') },
       { key: 'downstream', label: t('下游分析', 'Analyze'), detail: version === 11 ? 'TransMIL / PAM50' : t('切片特征', 'Slide features') },
@@ -44,7 +44,7 @@ export function Pipeline({kind, task, codecVersion}: {kind: Kind; task?: Task; c
     ? t('等待计算资源 · 输入图像仍可浏览', 'Waiting for compute · Input images remain available')
     : task
     ? t(`正在${sequence[current]?.label || '处理'} · 产物就绪后自动显示`, `${sequence[current]?.label || 'Processing'} in progress · Outputs appear when ready`)
-    : t('提交输入后，查看每一步生成的图像与结果。', 'Submit an input to follow the images and results from every stage.')
+    : t('提交任务后，可逐步查看处理进度与产物。', 'Submit a task to follow each stage and inspect its outputs.')
   const liveMessage = task ? [
     taskName(task),
     task.status === 'failed' ? t('处理失败', 'Failed') : task.status === 'completed' ? t('已完成', 'Completed') : task.status === 'running' ? t('处理中', 'Running') : t('排队中', 'Queued'),

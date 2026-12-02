@@ -1,5 +1,17 @@
 import { test, expect } from '@playwright/test'
-import { PROXY, mockWorkbench } from './workbench-fixture'
+import { PROXY, mockWorkbench, patchTask } from './workbench-fixture'
+
+test('loads and selects historical patch results when health is unavailable', async ({page, baseURL}) => {
+  const fixture = await mockWorkbench(page, baseURL, [patchTask()])
+  await page.route(`**${PROXY}health`, route => route.fulfill({status: 503}))
+  await page.goto(`${PROXY}#/patch`)
+  const task = page.locator('.task-list-items').getByRole('button', {name: /test-patch\.png/})
+  await expect(task).toBeVisible()
+  await expect(task).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.rp-metric').first()).toContainText('33.25')
+  await expect(page.locator('.connection-banner')).toContainText('连接中断，正在重试。')
+  fixture.assertClean()
+})
 
 test('reachable service reports model loading separately from online state', async ({ page, baseURL }) => {
   const fixture = await mockWorkbench(page, baseURL, [], { model_loaded: false, inference_status: 'loading' })

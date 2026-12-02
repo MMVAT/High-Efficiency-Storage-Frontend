@@ -56,8 +56,10 @@ function Quality({ metrics, isWsi, taskKey }: { metrics: Data; isWsi: boolean; t
       <div className="rp-metric"><span>SSIM</span><MetricValue value={metrics.ssim} digits={4} taskKey={taskKey} /></div>
     </div>
     {available ? <>
-      {finite(metrics.tissue_psnr) && <div className="rp-detail-row"><span>{t('组织区域 PSNR', 'Tissue PSNR')}</span><span>{formatNumber(metrics.tissue_psnr, 2)} dB</span></div>}
-      {!isWsi && finite(metrics.psnr_gain_over_base_db) && <div className="rp-detail-row"><span>{t('相对 Base 的 PSNR 增益', 'PSNR gain over Base')}</span><span>{metrics.psnr_gain_over_base_db >= 0 ? '+' : ''}{formatNumber(metrics.psnr_gain_over_base_db, 2)} dB</span></div>}
+      <div className="rp-secondary-metrics">
+        {finite(metrics.tissue_psnr) && <div className="rp-detail-row"><span>{t('组织区域 PSNR', 'Tissue PSNR')}</span><span>{formatNumber(metrics.tissue_psnr, 2)} dB</span></div>}
+        {!isWsi && finite(metrics.psnr_gain_over_base_db) && <div className="rp-detail-row"><span>{t('相对 Base 的 PSNR 增益', 'PSNR gain over Base')}</span><span>{metrics.psnr_gain_over_base_db >= 0 ? '+' : ''}{formatNumber(metrics.psnr_gain_over_base_db, 2)} dB</span></div>}
+      </div>
       {isWsi && <p className="rp-note">{t('PSNR 汇总有效像素误差；SSIM 按有效像素数加权。', 'PSNR aggregates valid-pixel errors; SSIM is weighted by valid-pixel counts.')}</p>}
     </> : <Empty>{t('重建与质量计算结束后显示实测指标。', 'Measured metrics appear after reconstruction and quality analysis.')}</Empty>}
   </Section>
@@ -76,15 +78,18 @@ function Storage({ metrics, isWsi, taskKey, protectedTask }: { metrics: Data; is
   const total = available ? protectedTask ? payload as number : (base as number) + (latent as number) : 0
   const scale = available ? Math.max(source, total, 1) : 1
   const saving = available && source > 0 ? (1 - total / source) * 100 : undefined
-  return <Section title={t('实际存储', 'Actual storage')} eyebrow={protectedTask ? 'V13' : 'BASE + LATENT'} order={1}>
+  return <Section title={t('实际存储', 'Actual storage')} eyebrow={protectedTask ? t('加密存储', 'ENCRYPTED') : 'BASE + LATENT'} order={1}>
     {available ? <>
-      {finite(saving) && <motion.div key={taskKey} className="rp-storage-summary" initial={enabled ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: enabled ? .32 : 0 }}><strong>{formatNumber(Math.abs(saving), 1)}<small>%</small></strong><span>{saving >= 0 ? t('存储减少', 'Storage saved') : t('存储增加', 'Storage increased')}</span></motion.div>}
+      {finite(saving) && <motion.div key={taskKey} className="rp-storage-summary" initial={enabled ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: enabled ? .32 : 0 }}><strong>{formatNumber(Math.abs(saving), 1)}<small>%</small></strong><span>{saving >= 0 ? t('存储节省', 'Storage saved') : t('存储增加', 'Storage increased')}</span><small className="rp-size-change">{formatBytes(source)} → {formatBytes(total)}</small></motion.div>}
       <div className="rp-storage-row"><div><span>{isWsi ? t('源 Patch PNG', 'Source patch PNG') : t('原始上传文件', 'Original upload')}</span><strong>{formatBytes(source)}</strong></div><div className="rp-storage-track"><span className="rp-source-bar" style={{ width: percentWidth(source / scale * 100) }} /></div></div>
-      <div className="rp-storage-row"><div><span>{protectedTask ? t('V13 加密数据包', 'V13 encrypted package') : 'Base + Latent'}</span><strong>{formatBytes(total)}</strong></div><div className="rp-storage-track">{protectedTask ? <span className="rp-latent-bar" style={{ width: percentWidth(total / scale * 100) }}/> : <><span className="rp-base-bar" style={{ width: percentWidth((base as number) / scale * 100) }} /><span className="rp-latent-bar" style={{ width: percentWidth((latent as number) / scale * 100) }} /></>}</div></div>
-      {referenceAvailable && <><div className="rp-storage-legend"><span><i className="rp-base-dot" />Base <b>{formatBytes(base)}</b></span><span><i className="rp-latent-dot" />Latent <b>{formatBytes(latent)}</b></span></div>{protectedTask && <p className="rp-note">{t('Base / Latent 字节数仅供编码大小参考。', 'Base / Latent sizes are encoding references only.')}</p>}</>}
+      <div className="rp-storage-row"><div><span>{protectedTask ? t('加密数据包', 'Encrypted package') : 'Base + Latent'}</span><strong>{formatBytes(total)}</strong></div><div className="rp-storage-track">{protectedTask ? <span className="rp-latent-bar" style={{ width: percentWidth(total / scale * 100) }}/> : <><span className="rp-base-bar" style={{ width: percentWidth((base as number) / scale * 100) }} /><span className="rp-latent-bar" style={{ width: percentWidth((latent as number) / scale * 100) }} /></>}</div></div>
+      {referenceAvailable && <div className="rp-storage-legend"><span><i className="rp-base-dot" />Base <b>{formatBytes(base)}</b></span><span><i className="rp-latent-dot" />Latent <b>{formatBytes(latent)}</b></span></div>}
       {isWsi && nonnegative(storage.reconstruction_bigtiff_bytes) && <div className="rp-detail-row"><span>{t('重建 BigTIFF', 'Reconstructed BigTIFF')}</span><span>{formatBytes(storage.reconstruction_bigtiff_bytes)}</span></div>}
     </> : <Empty>{t('统计实际文件字节数，完成后展示压缩前后对比。', 'Actual file sizes are measured and compared when processing is complete.')}</Empty>}
-    <p className="rp-note">{protectedTask ? t('加密载荷包含 Base、Latent、独立语义特征及清单，不包含私有预览与导出结果。WSI 以源 Patch PNG 为比较基准。', 'Encrypted payload includes Base, Latent, independent semantic features and manifests; private previews and exported results are excluded. WSI comparisons use source patch PNG files.') : isWsi ? t('对比口径为 Patch PNG 与 Base + Latent，不代表原始 SVS 的压缩率。重建 BigTIFF 单独导出。', 'This compares patch PNG files with Base + Latent, not the original SVS compression ratio. Reconstructed BigTIFF is exported separately.') : t('以实际上传文件为基准；存储载荷为 Base PNG + Latent BIN。重建图与特征文件不计入载荷。', 'The uploaded file is the baseline. The stored payload is Base PNG + Latent BIN; reconstruction and feature files are excluded.')}</p>
+    <details className="rp-footnote"><summary>{t('口径说明', 'Measurement note')}</summary>
+      {referenceAvailable && protectedTask && <p className="rp-note">{t('Base / Latent 字节数仅供编码大小参考。', 'Base and latent sizes describe the encoding, not the encrypted package.')}</p>}
+      <p className="rp-note">{protectedTask ? t('加密载荷包含 Base、Latent、独立语义特征及清单，不包含私有预览与导出结果。WSI 以源 Patch PNG 为比较基准。', 'Encrypted payload includes Base, Latent, independent semantic features and manifests; private previews and exported results are excluded. WSI comparisons use source patch PNG files.') : isWsi ? t('对比口径为 Patch PNG 与 Base + Latent，不代表原始 SVS 的压缩率。重建 BigTIFF 单独导出。', 'This compares patch PNG files with Base + Latent, not the original SVS compression ratio. Reconstructed BigTIFF is exported separately.') : t('以实际上传文件为基准；存储载荷为 Base PNG + Latent BIN。重建图与特征文件不计入载荷。', 'The uploaded file is the baseline. The stored payload is Base PNG + Latent BIN; reconstruction and feature files are excluded.')}</p>
+    </details>
   </Section>
 }
 
@@ -104,7 +109,7 @@ function Feature({ task, metrics }: { task?: Task; metrics: Data }) {
         {finite(feature.l2_norm) && <div><dt>{t('L2 范数', 'L2 norm')}</dt><dd>{formatNumber(feature.l2_norm, 3)}</dd></div>}
         {task?.architecture_version !== 20 && nonnegative(feature.regions) && <div><dt>{t('池化区域数', 'Pooled regions')}</dt><dd>{formatNumber(feature.regions, 0)}</dd></div>}
       </dl>
-      <p className="rp-note">{task?.architecture_version === 20 ? t('共享 CONCH 学生编码器在量化前提取的 CLS 特征。', 'CLS extracted by the shared CONCH student before quantization.') : task?.protection?.feature_source === 'moe_precompact' ? t('V13 R2 解锁的独立 MoE 特征，在压缩前提取并做均值池化。特征预览展示数值分布。', 'Independent MoE features unlocked by V13 R2, extracted before compression and mean pooled. The preview visualizes numeric values.') : t('由量化 Latent 经语义头与均值池化生成。Latent / Feature 预览为数值可视化，不代表空间分布或注意力。', 'Generated from quantized Latent through a semantic head and mean pooling. Latent / Feature previews visualize numeric values, not spatial distributions or attention.')}</p>
+      <p className="rp-note">{task?.architecture_version === 20 ? t('共享 CONCH 学生编码器在量化前提取的 CLS 特征。', 'CLS extracted by the shared CONCH student before quantization.') : task?.protection?.feature_source === 'moe_precompact' ? t('压缩前提取并经均值池化的独立 MoE 特征，预览展示数值分布。', 'Independent MoE features extracted before compression and mean pooled. The preview visualizes numeric values.') : t('由量化 Latent 经语义头与均值池化生成。Latent / Feature 预览为数值可视化，不代表空间分布或注意力。', 'Generated from quantized Latent through a semantic head and mean pooling. Latent / Feature previews visualize numeric values, not spatial distributions or attention.')}</p>
     </> : <Empty>{t('语义特征生成后展示维度、分布统计与下载入口。', 'Dimensions, distribution statistics and downloads appear when semantic features are ready.')}</Empty>}
     {weights.length > 0 && <details className="rp-details"><summary>{t('MoE 专家路由', 'MoE expert routing')} <ChevronDown size={14} /></summary><div className="rp-router">
       {weights.map(([name, value]) => <div className="rp-probability" key={name}><div><span title={name}>{name}</span><strong>{formatNumber(value * 100, 1)}%</strong></div><div className="rp-probability-track"><span style={{ width: percentWidth(value * 100) }} /></div></div>)}
@@ -117,19 +122,20 @@ function Downstream({ task, report }: { task?: Task; report: Data }) {
   const { t } = useI18n()
   const downstream = record(task?.downstream || report.downstream)
   const probabilities = Object.entries(record(downstream.probabilities)).filter((entry): entry is [string, number] => finite(entry[1]) && entry[1] >= 0 && entry[1] <= 1)
+    .sort((left, right) => right[1] - left[1])
   const prediction = label(downstream.prediction)
   const available = downstream.available === true
   const unavailable = downstream.available === false
   const inProgress = task?.stage === 'downstream' && task.status === 'running'
   const failed = task?.status === 'failed'
-  return <Section title={t('切片级下游结果', 'Slide-level results')} eyebrow={task?.architecture_version === 20 ? "V20" : "PAM50"} order={2}>
+  return <Section title={t('切片级下游结果', 'Slide-level results')} eyebrow={task?.architecture_version === 20 ? 'CLS' : 'PAM50'} order={2}>
     {available ? <>
       {prediction && <div className="rp-prediction"><span><Sparkles size={14} />{t('冻结 TransMIL · 预测类别', 'Frozen TransMIL · Predicted class')}</span><strong>{prediction.replace(/^BRCA_/, '')}</strong></div>}
       {probabilities.length > 0 ? <div className="rp-probabilities">{probabilities.map(([name, value]) => <div className={`rp-probability${name === prediction ? ' rp-probability-selected' : ''}`} key={name}><div><span title={name}>{name.replace(/^BRCA_/, '')}</span><strong>{formatNumber(value * 100, 1)}%</strong></div><div className="rp-probability-track"><span style={{ width: percentWidth(value * 100) }} /></div></div>)}</div> : <Empty>{t('本次结果未包含分类概率。', 'This result does not include class probabilities.')}</Empty>}
       {nonnegative(downstream.patches_used) && <div className="rp-detail-row"><span>{t('下游使用 Patch', 'Patches used downstream')}</span><span>{formatNumber(downstream.patches_used, 0)}{nonnegative(downstream.patches_total) ? ` / ${formatNumber(downstream.patches_total, 0)}` : ''}</span></div>}
       {label(downstream.patch_selection) && <p className="rp-note">{downstream.patch_selection === 'evenly_spaced' ? t('从整张切片特征中等间隔选取 Patch。', 'Patches are selected at regular intervals across the whole slide.') : downstream.patch_selection === 'all' ? t('使用本次切片的全部 Patch 特征。', 'All patch features from this slide are used.') : t(`采样方式：${label(downstream.patch_selection)}`, `Sampling: ${label(downstream.patch_selection)}`)}</p>}
       <p className="rp-note">{t('冻结的 PAM50 四分类演示头，未针对本次提交的切片重新训练。仅用于研究展示。', 'A frozen four-class PAM50 demo head, without retraining on this slide. For research demonstration only.')}</p>
-    </> : unavailable ? <div className="rp-unavailable"><span>{t('下游结果不可用', 'Downstream results unavailable')}</span><p>{(downstream.reason === 'No matching PAM50 head configured for the V20 CLS features.' ? t('当前 V20 权重尚未配置匹配的 PAM50 分类头。', 'No matching PAM50 classifier is configured for this V20 checkpoint.') : label(downstream.reason)) || t('本次未生成可用的分类结果。', 'No usable classification result was generated.')}</p><small>{t('已发布的重建图像与文件仍可浏览、下载。', 'Available reconstruction images and files can still be viewed and downloaded.')}</small></div> : <Empty>{task?.architecture_version === 20 ? t('切片重建完成后可下载 CLS 特征矩阵。', 'The CLS feature matrix is available after reconstruction.') : inProgress ? t('正在运行冻结 TransMIL，下游结果生成后显示分类概率。', 'Frozen TransMIL is running. Class probabilities appear when the results are ready.') : failed ? t('流程未完成，尚无切片级下游结果。', 'The pipeline did not complete; slide-level downstream results are not available.') : t('WSI 重建与特征导出后，运行冻结 TransMIL 并显示分类概率。', 'After WSI reconstruction and feature export, frozen TransMIL runs to produce class probabilities.')}</Empty>}
+    </> : unavailable ? <div className="rp-unavailable"><span>{t('下游结果不可用', 'Downstream results unavailable')}</span><p>{(downstream.reason === 'No matching PAM50 head configured for the V20 CLS features.' ? t('当前模型尚未配置匹配的 PAM50 分类头。', 'No matching PAM50 classifier is configured for this checkpoint.') : label(downstream.reason)) || t('本次未生成可用的分类结果。', 'No usable classification result was generated.')}</p><small>{t('已发布的重建图像与文件仍可浏览、下载。', 'Available reconstruction images and files can still be viewed and downloaded.')}</small></div> : <Empty>{task?.architecture_version === 20 ? t('切片重建完成后可下载 CLS 特征矩阵。', 'The CLS feature matrix is available after reconstruction.') : inProgress ? t('正在运行冻结 TransMIL，下游结果生成后显示分类概率。', 'Frozen TransMIL is running. Class probabilities appear when the results are ready.') : failed ? t('流程未完成，尚无切片级下游结果。', 'The pipeline did not complete; slide-level downstream results are not available.') : t('WSI 重建与特征导出后，运行冻结 TransMIL 并显示分类概率。', 'After WSI reconstruction and feature export, frozen TransMIL runs to produce class probabilities.')}</Empty>}
     {task?.results?.features_url && <div className="rp-feature-ready"><Layers3 size={14} /><span>{t('切片特征矩阵已导出', 'Slide feature matrix exported')}</span></div>}
   </Section>
 }
@@ -151,7 +157,7 @@ function downloadsFor(task: Task | undefined, t: (zh: string, en: string) => str
   const downloads: Download[] = []
   if (artifacts.reconstruction_url) downloads.push({name: t('重建图像', 'Reconstructed image'), detail: 'PNG', url: artifacts.reconstruction_url})
   if (artifacts.base_url) downloads.push({name: task.protection?.status === 'protected' ? t('Base 预览', 'Base preview') : t('Base 图像', 'Base image'), detail: 'PNG · 128²', url: artifacts.base_url})
-  if (artifacts.protected_url) downloads.push({name: t('V13 加密数据包', 'V13 encrypted package'), detail: 'ZIP', url: artifacts.protected_url})
+  if (artifacts.protected_url) downloads.push({name: t('加密数据包', 'Encrypted package'), detail: 'ZIP', url: artifacts.protected_url})
   if (task.protection?.status !== 'protected' && root && artifacts.latent_url) downloads.push({name: t('量化 Latent', 'Quantized Latent'), detail: 'BIN', url: `${root}/latent.bin`})
   if (root && artifacts.feature_url) downloads.push({name: t('语义特征', 'Semantic features'), detail: task.protection?.status === 'protected' ? t('NPY · 明文导出', 'NPY · Decrypted export') : 'NPY', url: `${root}/feature.npy`})
   if (root && Object.keys(record(task.metrics)).length > 0) downloads.push({name: t('质量与存储报告', 'Quality and storage report'), detail: 'JSON', url: `${root}/metrics.json`, report: true})
@@ -173,7 +179,7 @@ export function ResultsPanel({ task, serverUrl }: { task?: Task; serverUrl?: str
     ? (serverUrl ? new URL(reportPath.replace(/^\/+/, ''), serverUrl) : new URL(reportHref, window.location.href)).href
     : undefined
   return <aside className="rp-panel" aria-label={t('分析结果与文件', 'Analysis results and files')}>
-    <div className="rp-panel-heading"><span className="rp-panel-icon"><ChartNoAxesCombined size={18} /></span><div><h2>{t('结果与洞察', 'Results & insights')}</h2><p>{t('随任务进度更新', 'Updates as the task progresses')}</p></div>{task?.status === 'completed' && <motion.span className="rp-complete" initial={enabled ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: enabled ? .3 : 0 }}>{t('已完成', 'Completed')}</motion.span>}</div>
+    <div className="rp-panel-heading"><span className="rp-panel-icon"><ChartNoAxesCombined size={18} /></span><div><h2>{t('结果与洞察', 'Results & insights')}</h2><p>{t('质量、存储与表征', 'Quality, storage and features')}</p></div>{task?.status === 'completed' && <motion.span className="rp-complete" initial={enabled ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: enabled ? .3 : 0 }}>{t('已完成', 'Completed')}</motion.span>}</div>
     {!task && <div className="rp-intro">{t('选择或提交任务，在这里查看重建质量、存储与分析结果。', 'Select or submit a task to explore reconstruction quality, storage and analysis results.')}</div>}
     <Tabs value={tab} onValueChange={setTab} className="rp-tabs">
       <LiquidGlass className="rp-tabs-glass" refraction={10}>

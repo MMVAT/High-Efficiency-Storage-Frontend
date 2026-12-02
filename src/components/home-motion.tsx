@@ -57,10 +57,10 @@ export function PathwayArt({ kind, image }: { kind: 'patch' | 'wsi' | 'feature';
   return <div className={`home-pathway-art is-${kind}`} aria-hidden="true">
     {kind === 'patch' && <div className="home-patch-layers">
       <span className="home-patch-layer layer-back" /><span className="home-patch-layer layer-middle" />
-      <span className="home-patch-layer layer-front"><img src={image} alt="" loading="lazy" /></span>
+      <span className="home-patch-layer layer-front"><img decoding="async" src={image} alt="" loading="lazy" /></span>
       <span className="home-patch-bracket bracket-a" /><span className="home-patch-bracket bracket-b" />
     </div>}
-    {kind === 'wsi' && <div className="home-mini-slide"><img src={image} alt="" loading="lazy" /><span className="home-slide-glint" /><span className="home-slide-grid" /><span className="home-slide-corner corner-a" /><span className="home-slide-corner corner-b" /></div>}
+    {kind === 'wsi' && <div className="home-mini-slide"><img decoding="async" src={image} alt="" loading="lazy" /><span className="home-slide-glint" /><span className="home-slide-grid" /><span className="home-slide-corner corner-a" /><span className="home-slide-corner corner-b" /></div>}
     {kind === 'feature' && <svg className="home-feature-network" viewBox="0 0 270 110" fill="none">
       <path className="home-network-track" d="M45 55H112Q133 55 145 36L156 20H225M112 55H225M112 55Q133 55 145 74L156 90H225" />
       <path className="home-network-flow" d="M45 55H112Q133 55 145 36L156 20H225M112 55H225M112 55Q133 55 145 74L156 90H225" />

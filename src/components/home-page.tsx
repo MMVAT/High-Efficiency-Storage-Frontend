@@ -64,15 +64,15 @@ export function HomePage({ workbenchHref = '#/patch', methodHref = '#/method', h
 
         <motion.div className="home-hero" style={{ y: still ? 0 : heroY, opacity: still ? 1 : heroOpacity }}>
           <Reveal reduced={still} delay={.06}>
-            <div className="home-eyebrow"><span /> {t('以新的视角，探索病理图像', 'A NEW PERSPECTIVE ON PATHOLOGY')}</div>
+            <div className="home-eyebrow"><span /> {t('计算病理 · 图像压缩', 'COMPUTATIONAL PATHOLOGY · IMAGE COMPRESSION')}</div>
           </Reveal>
           <h1 id="home-title" aria-label={t('存储更轻 信息长存', 'Store less. Keep the signal.')}>
             <TitleWords text={t('存储更轻', 'Store less.')} delay={.17} still={still} />
             <em><TitleWords text={t('信息长存', 'Keep the signal.')} delay={.39} still={still} /></em>
           </h1>
           <Reveal reduced={still} delay={.52}>
-            <p className="home-lede">{t('让病理图像更轻，让组织信息走得更远。', 'Lighter pathology images. Lasting tissue information.')}</p>
-            <p className="home-description">{t('从一个 Patch 到整张切片，探索压缩、重建与表征的共同可能。', 'From a single Patch to a whole slide, explore compression, reconstruction and representation.')}</p>
+            <p className="home-lede">{t('减少存储占用，保留可供研究的组织细节。', 'Store less image data while preserving tissue detail for research.')}</p>
+            <p className="home-description">{t('从单个图块到整张切片，比较高保真重建的质量，并导出可复用的语义特征。', 'Assess reconstruction fidelity and export reusable features, from a single patch to a whole slide.')}</p>
           </Reveal>
           <Reveal reduced={still} delay={.68}>
             <div className="home-actions">
@@ -86,14 +86,14 @@ export function HomePage({ workbenchHref = '#/patch', methodHref = '#/method', h
                 <a className="home-secondary-cta" href={methodHref}><BookOpen size={16} strokeWidth={1.5} /><span>{t('探索方法', 'The method')}</span><ArrowRight size={16} /></a>
               </LiquidGlass></Magnetic>
             </div>
-            <p className="home-action-note">{t('从 Patch 到整张切片', 'PATCH TO WHOLE SLIDE')} <span>·</span> {t('共享 CONCH 编码器', 'SHARED CONCH ENCODER')}</p>
+            <p className="home-action-note">{t('图块与全切片', 'PATCH AND WHOLE-SLIDE WORKFLOWS')} <span>·</span> {t('共享 CONCH 编码器', 'SHARED CONCH ENCODER')}</p>
           </Reveal>
         </motion.div>
 
         <div className="home-stage-footer">
           <LiquidGlass className="home-specimen-glass">
             <div className="home-specimen" title={t('TCGA-EW-A1PC-01Z-00-DX1 · 原始 H&E 全切片', 'TCGA-EW-A1PC-01Z-00-DX1 · Original H&E whole slide')}>
-              <img src={wsiTexture} alt={t('TCGA-BRCA 原始全切片缩略图', 'Original TCGA-BRCA whole-slide thumbnail')} width="48" height="48" />
+              <img decoding="async" src={wsiTexture} alt={t('TCGA-BRCA 原始全切片缩略图', 'Original TCGA-BRCA whole-slide thumbnail')} width="48" height="48" />
               <span><b>{t('真实切片，全新视角。', 'A real slide. A new perspective.')}</b><small>TCGA–BRCA <i>/</i> {t('H&E 全切片', 'H&E WHOLE SLIDE')}</small></span>
             </div>
           </LiquidGlass>
@@ -108,26 +108,26 @@ export function HomePage({ workbenchHref = '#/patch', methodHref = '#/method', h
 
       <section className="home-explore" id="home-explore" aria-labelledby="home-explore-title">
         <Reveal className="home-explore-heading" reduced={still} onScroll>
-          <div><span className="home-section-eyebrow">{t('更紧凑的表征，更开放的可能', 'SMALLER REPRESENTATION. OPEN POSSIBILITIES.')}</span><h2 id="home-explore-title">{t('从组织细节，到整张切片。', 'From tissue detail to the whole slide.')}</h2></div>
-          <p>{t('V20 使用共享 CONCH 编码器提取语义特征，并通过 DAT 重建图像。', 'V20 extracts semantic features with a shared CONCH encoder and reconstructs images with DAT.')}<br />{t('每一步的进度、图像与结果，都在工作台中可见。', 'Follow every step, image and result in the workspace.')}</p>
+          <div><span className="home-section-eyebrow">{t('研究路径', 'RESEARCH WORKFLOWS')}</span><h2 id="home-explore-title">{t('从图块重建到切片分析', 'From patch reconstruction to slide analysis')}</h2></div>
+          <p>{t('共享 CONCH 编码器提取语义特征，DAT 解码器重建图像。', 'A shared CONCH encoder extracts features; a DAT decoder reconstructs the image.')}<br />{t('在工作台对照原图与重建图，查看实测存储量。', 'Compare the reconstruction with the original and inspect measured file sizes.')}</p>
         </Reveal>
         <div className="home-pathways">
           <HomePathway href={workbenchHref} onClick={onEnterWorkbench} index={0} disabled={still}>
             <div className="home-pathway-top"><span>{t('01 / 图像块', '01 / PATCH')}</span><ScanLine size={20} strokeWidth={1.3} /></div>
             <PathwayArt kind="patch" image={heroImageSrc} />
-            <h3>{t('从一块组织开始', 'Start with a tissue patch')}</h3><p>{t('提交病理 Patch，逐步观察编码、重建与组织细节的保留。', 'Submit a pathology Patch and follow its encoding, reconstruction and retained tissue detail.')}</p>
+            <h3>{t('从一块组织开始', 'Start with a tissue patch')}</h3><p>{t('逐步查看编码结果，对照原图检查细胞核与组织边界。', 'Inspect the encoded outputs, then compare nuclei and tissue boundaries with the original.')}</p>
             <div className="home-pathway-bottom"><span>1024² <i>→</i> 128² Base + Latent</span><ArrowUpRight size={19} /></div>
           </HomePathway>
           <HomePathway href="#/wsi" index={1} disabled={still}>
             <div className="home-pathway-top"><span>{t('02 / 全切片', '02 / WHOLE SLIDE')}</span><Maximize size={20} strokeWidth={1.3} /></div>
             <PathwayArt kind="wsi" image={heroImageSrc} />
-            <h3>{t('让视野延展至全切片', 'See the whole slide')}</h3><p>{t('提交 WSI 清单，浏览队列进度、区域重建与完整切片。', 'Submit a WSI manifest to explore queue progress, reconstructed regions and the complete slide.')}</p>
+            <h3>{t('让视野延展至全切片', 'See the whole slide')}</h3><p>{t('按清单重建全切片，选择组织区域查看对应图块。', 'Reconstruct a slide from its manifest and select a region to inspect the corresponding patch.')}</p>
             <div className="home-pathway-bottom"><span>WSI <i>→</i> {t('重建 BigTIFF', 'RECONSTRUCTED BigTIFF')}</span><ArrowUpRight size={19} /></div>
           </HomePathway>
           <HomePathway href={methodHref} index={2} disabled={still}>
             <div className="home-pathway-top"><span>{t('03 / 语义表征', '03 / REPRESENTATION')}</span><Box size={20} strokeWidth={1.3} /></div>
             <PathwayArt kind="feature" image={heroImageSrc} />
-            <h3>{t('让表征连接更多可能', 'Connect features to analysis')}</h3><p>{t('查看 CONCH 学生编码器的 CLS 特征及其在切片上的汇集方式。', 'Explore the CONCH student’s CLS features and how they form a slide feature matrix.')}</p>
+            <h3>{t('让表征连接更多可能', 'Connect features to analysis')}</h3><p>{t('将各图块的 CLS 向量汇成切片特征矩阵，供下游模型使用。', 'Collect patch-level CLS vectors into a slide feature matrix for downstream models.')}</p>
             <div className="home-pathway-bottom"><span>{t('768 维 CLS', '768-D CLS')} <i>→</i> {t('下游分析', 'DOWNSTREAM')}</span><ArrowUpRight size={19} /></div>
           </HomePathway>
         </div>

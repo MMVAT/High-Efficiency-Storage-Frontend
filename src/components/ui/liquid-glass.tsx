@@ -15,8 +15,13 @@ export interface LiquidGlassProps extends HTMLAttributes<HTMLDivElement> {
 
 interface LensMap { href: string; width: number; height: number }
 
+const lensMaps = new Map<string, string>()
+
 /** A rounded-rectangle lens. The central field is neutral; only its rim bends. */
 function makeLensMap(width: number, height: number, corner: number): string | null {
+  const key = `${width}:${height}:${corner}`
+  const cached = lensMaps.get(key)
+  if (cached) return cached
   // The smooth displacement field needs no device-pixel-resolution map.
   const resolution = Math.min(1, 480 / width, 180 / height)
   const w = Math.max(1, Math.ceil(width * resolution))
@@ -58,7 +63,13 @@ function makeLensMap(width: number, height: number, corner: number): string | nu
     }
   }
   context.putImageData(pixels, 0, 0)
-  return canvas.toDataURL('image/png')
+  const href = canvas.toDataURL('image/png')
+  if (lensMaps.size >= 48) {
+    const oldest = lensMaps.keys().next()
+    if (!oldest.done) lensMaps.delete(oldest.value)
+  }
+  lensMaps.set(key, href)
+  return href
 }
 
 export function LiquidGlass({
