@@ -148,10 +148,14 @@
   box-shadow: 0 0 0 4px #b68d570d;
 }
 
-.site-service--online .site-service-dot {
+.site-service--ready .site-service-dot,
+.site-service--not_loaded .site-service-dot {
   background: #6b9a83;
   box-shadow: 0 0 0 4px #6b9a8312;
 }
+
+.site-service--loading .site-service-dot { background: #b68d57; box-shadow: 0 0 0 4px #b68d570d; }
+.site-service--error .site-service-dot { background: #b76c62; box-shadow: 0 0 0 4px #b76c6212; }
 
 .site-github {
   padding: 9px 12px;

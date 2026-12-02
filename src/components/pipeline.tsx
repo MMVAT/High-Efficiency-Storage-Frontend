@@ -1,6 +1,6 @@
 import { Check, Circle, AlertCircle, Clock3, LoaderCircle } from 'lucide-react'
 import { motion } from 'motion/react'
-import { duration, type Task, type Kind } from '../lib/api'
+import { duration, taskName, type Task, type Kind } from '../lib/api'
 import { useWorkspaceMotion } from './workspace-motion'
 import { useI18n } from '../lib/i18n'
 import './workspace-flow-motion.css'
@@ -45,6 +45,13 @@ export function Pipeline({kind, task, codecVersion}: {kind: Kind; task?: Task; c
     : task
     ? t(`正在${sequence[current]?.label || '处理'} · 产物就绪后自动显示`, `${sequence[current]?.label || 'Processing'} in progress · Outputs appear when ready`)
     : t('提交输入后，查看每一步生成的图像与结果。', 'Submit an input to follow the images and results from every stage.')
+  const liveMessage = task ? [
+    taskName(task),
+    task.status === 'failed' ? t('处理失败', 'Failed') : task.status === 'completed' ? t('已完成', 'Completed') : task.status === 'running' ? t('处理中', 'Running') : t('排队中', 'Queued'),
+    sequence[current]?.label || task.stage,
+    kind === 'wsi' && task.total ? `${task.processed || 0}/${task.total}` : '',
+    task.status === 'failed' && task.error ? task.error : '',
+  ].filter(Boolean).join(' · ') : ''
   return <section className="pipeline" aria-label={t('任务执行流程', 'Task execution pipeline')} data-task-state={task?.status || 'idle'}>
     <div className="pipeline-heading"><span className="eyebrow">{t('执行流程', 'EXECUTION PIPELINE')}</span><div className="pipeline-timing"><span>{t('总耗时', 'Elapsed')} <b>{duration(task?.elapsed_seconds)}</b></span><span>{t('当前阶段', 'Stage')} <b>{duration(task?.stage_elapsed_seconds)}</b></span></div></div>
     <ol className="pipeline-steps">{sequence.map((step, i) => {
@@ -55,7 +62,8 @@ export function Pipeline({kind, task, codecVersion}: {kind: Kind; task?: Task; c
         {state === 'active' && <motion.span className="step-underline" layoutId={enabled ? `step-${kind}` : undefined} transition={{duration: enabled ? .4 : 0, ease: [.22, 1, .36, 1]}}/>}
       </li>
     })}</ol>
-    <div className="pipeline-caption" aria-live="polite"><span>{caption}</span><span>{t('阶段状态 ≠ Patch 处理百分比', 'Stage status ≠ patch progress')}</span></div>
+    <div className="pipeline-caption"><span>{caption}</span><span>{t('阶段状态 ≠ Patch 处理百分比', 'Stage status ≠ patch progress')}</span></div>
+    <div className="sr-only" data-testid="task-status-live" aria-live="polite" aria-atomic="true">{liveMessage}</div>
     {kind === 'wsi' && task && <div className="patch-progress"><div><span>{t('Patch 重建进度', 'Patch reconstruction')}</span><strong>{task.processed || 0} <span>/ {task.total || '—'}</span></strong><span>{task.total ? `${((task.processed || 0) / task.total * 100).toFixed(1)}%` : t('读取清单中', 'Reading manifest')}</span></div><div className="progress-track" role="progressbar" aria-label={t('已重建 Patch', 'Reconstructed patches')} aria-valuenow={task.processed || 0} aria-valuemin={0} aria-valuemax={task.total || 1}><span style={{width: task.total ? `${(task.processed || 0) / task.total * 100}%` : '0%'}}/></div></div>}
   </section>
 }

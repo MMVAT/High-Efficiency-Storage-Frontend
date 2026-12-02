@@ -22,6 +22,7 @@ export function useMobileDrawer(open: boolean, onClose: () => void) {
     if (!modalOpen) return
     const panel = panelRef.current
     if (!panel) return
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
     const oldOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const focusable = () => Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(node =>
@@ -49,9 +50,9 @@ export function useMobileDrawer(open: boolean, onClose: () => void) {
       document.body.style.overflow = oldOverflow
       document.removeEventListener('keydown', keydown)
       // A route change or desktop resize must not focus a disappearing control.
-      const trigger = triggerRef.current
-      if (window.matchMedia(MOBILE_QUERY).matches && /^#\/(patch|wsi)/.test(window.location.hash) && trigger?.isConnected && trigger.getClientRects().length) {
-        trigger.focus({ preventScroll: true })
+      const destination = opener?.isConnected && !panel.contains(opener) && opener !== document.body ? opener : triggerRef.current
+      if (window.matchMedia(MOBILE_QUERY).matches && /^#\/(patch|wsi)/.test(window.location.hash) && destination?.isConnected && destination.getClientRects().length) {
+        destination.focus({ preventScroll: true })
       }
     }
   }, [modalOpen, onClose])

@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
-import { Upload, Play, FileImage, FileSpreadsheet, Plus, Copy, Check, LoaderCircle } from 'lucide-react'
+import { Upload, Play, FileImage, FileSpreadsheet, Plus, LoaderCircle } from 'lucide-react'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { LiquidGlass } from './ui/liquid-glass'
@@ -10,22 +10,46 @@ import { useWorkspaceMotion } from './workspace-motion'
 import { useAuth } from '../lib/auth'
 import { useI18n } from '../lib/i18n'
 const MotionButton = motion.create(Button)
-export function CopyText({text, label}: {text:string;label?:string}) {
-  const { t } = useI18n()
-  const [copied, setCopied] = useState(false)
-  const [error, setError] = useState(false)
-  return <button type="button" className="copy-button" title={text} aria-label={label || t('复制路径', 'Copy path')} onClick={async () => {try {await navigator.clipboard.writeText(text); setCopied(true); setError(false); setTimeout(()=>setCopied(false),1800)} catch {setError(true)}}}>{copied ? <Check size={13}/> : <Copy size={13}/>}<span>{error ? t('请手动复制', 'Copy manually') : copied ? t('已复制', 'Copied') : label}</span></button>
+type RecoveryRequest = { task: Task; nonce?: number }
+export type SubmittedPatchFile = { taskId: string; file: File }
+
+function originalManifest(task: Task): string {
+  for (const value of [task.source_manifest, task.manifest]) {
+    const path = value?.trim()
+    if (!path) continue
+    // Account runs store a working copy under runs/<task-id>/input_manifest.csv.
+    if (/(?:^|\/)users\/[^/]+\/runs\/[^/]+\/input_manifest\.csv$/.test(path) ||
+        path.endsWith('/' + task.id + '/input_manifest.csv')) continue
+    return path
+  }
+  return ''
 }
-export function TaskInput({kind, onSubmitted, onPreview, codecVersion, downstreamConfigured}: {kind:Kind;codecVersion?:number;downstreamConfigured?:boolean;onSubmitted:(task:Task)=>void;onPreview:(url?:string)=>void}) {
+type TaskInputProps = {
+  kind: Kind
+  codecVersion?: number
+  downstreamConfigured?: boolean
+  onSubmitted: (task: Task) => void
+  onPreview: (url?: string, selectDraft?: boolean) => void
+  recovery?: RecoveryRequest
+  submittedPatch?: RefObject<SubmittedPatchFile | null>
+}
+
+export function TaskInput({kind, onSubmitted, onPreview, codecVersion, downstreamConfigured, recovery, submittedPatch}: TaskInputProps) {
   const { t } = useI18n()
   const { enabled } = useWorkspaceMotion()
   const { user } = useAuth()
   const submitController = useRef<AbortController | null>(null)
   useEffect(() => () => submitController.current?.abort(), [])
-  const [file, setFile] = useState<File>(); const [localUrl, setLocalUrl] = useState<string>()
+  const [selection, setSelection] = useState<{file?: File; restored?: boolean}>({})
+  const {file} = selection
+  const [localUrl, setLocalUrl] = useState<string>()
+  const lastSubmission = useRef<SubmittedPatchFile | null>(null)
+  const savedPatch = submittedPatch ?? lastSubmission
+  const [missingInput, setMissingInput] = useState<'patch'|'wsi'>()
+  const recoveryHintId = useId()
   const [manifest, setManifest] = useState(''); const [maxPatches, setMaxPatches] = useState('2048')
   const [submitting, setSubmitting] = useState(false); const [error, setError] = useState(''); const [dragging, setDragging] = useState(false)
-  const fileInput = useRef<HTMLInputElement>(null)
+  const fileInput = useRef<HTMLInputElement>(null); const uploadTarget = useRef<HTMLButtonElement>(null); const manifestInput = useRef<HTMLTextAreaElement>(null)
   const submittingRef = useRef(false)
   const inputErrors: Record<string, string> = {
     '请选择 PNG 或 JPEG 图像。': t('请选择 PNG 或 JPEG 图像。', 'Select a PNG or JPEG image.'),
@@ -35,8 +59,35 @@ export function TaskInput({kind, onSubmitted, onPreview, codecVersion, downstrea
     '提交失败，请重试。': t('提交失败，请重试。', 'Submission failed. Please try again.'),
   }
   const errorMessage = error ? inputErrors[error] || t(`提交失败：${error}`, `Submission failed: ${error}`) : ''
-  useEffect(() => {if (!file) return; const url=URL.createObjectURL(file); setLocalUrl(url); onPreview(url); return () => {URL.revokeObjectURL(url)}},[file,onPreview])
-  function pick(value?:File) {if (!value) return; if (!/\.(png|jpe?g)$/i.test(value.name)) {setError('请选择 PNG 或 JPEG 图像。'); return} if(value.size>32*1024*1024){setError('图像不能超过 32 MB。');return} setError('');setFile(value)}
+  useEffect(() => {
+    const url = selection.file ? URL.createObjectURL(selection.file) : undefined
+    setLocalUrl(url)
+    onPreview(url, !selection.restored)
+    return () => { if (url) URL.revokeObjectURL(url) }
+  }, [selection, onPreview])
+  useEffect(() => {
+    if (!recovery || recovery.task.kind !== kind) return
+    const task = recovery.task
+    setError('')
+    if (kind === 'wsi') {
+      const source = originalManifest(task)
+      setManifest(source)
+      setMaxPatches(String(task.max_downstream_patches ?? 2048))
+      setMissingInput(source ? undefined : 'wsi')
+    } else {
+      const saved = savedPatch.current
+      const source = saved?.taskId === task.id ? saved.file : undefined
+      if (fileInput.current) fileInput.current.value = ''
+      setSelection({file: source, restored: true})
+      setMissingInput(source ? undefined : 'patch')
+    }
+    const frame = requestAnimationFrame(() => {
+      if (kind === 'wsi') manifestInput.current?.focus()
+      else uploadTarget.current?.focus()
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [kind, recovery, savedPatch])
+  function pick(value?:File) {if (!value) return; if (!/\.(png|jpe?g)$/i.test(value.name)) {setError('请选择 PNG 或 JPEG 图像。'); return} if(value.size>32*1024*1024){setError('图像不能超过 32 MB。');return} setError('');setMissingInput(undefined);setSelection({file: value})}
   async function submit(event:React.FormEvent) {
     event.preventDefault()
     if (submittingRef.current) return
@@ -47,21 +98,26 @@ export function TaskInput({kind, onSubmitted, onPreview, codecVersion, downstrea
       let task:Task
       if (kind === 'patch') {if (!file) throw new Error('请先选择图像。'); const body=new FormData();body.append('patch',file); task=await request<Task>('api/patch',{method:'POST',body,signal:controller.signal})}
       else {const max=Number(maxPatches);if (!Number.isInteger(max) || max<0) throw new Error('Patch 上限须为非负整数。');task=await request<Task>('api/wsi',{method:'POST',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({manifest:manifest.trim(),max_downstream_patches:max})})}
-      if (!controller.signal.aborted) onSubmitted(task)
+      if (!controller.signal.aborted) {
+        if (kind === 'patch' && file) savedPatch.current = {taskId: task.id, file}
+        onSubmitted(task)
+      }
     } catch(e){if (!controller.signal.aborted) setError(e instanceof Error ? e.message : '提交失败，请重试。')} finally {submittingRef.current=false;setSubmitting(false)}
   }
   return <form className="input-form" onSubmit={submit}>
     <div className="panel-heading"><span className="eyebrow">{t('输入来源', 'INPUT SOURCE')}</span><span className="tiny-tag">{kind === 'patch' ? 'PATCH' : t('清单', 'MANIFEST')}</span></div>
     <h2>{kind === 'patch' ? t('从一张切片开始', 'Start with a patch') : t('提交整张切片', 'Submit a whole slide')}</h2>
     {kind === 'patch' ? <>
-      <motion.button type="button" className={`upload-target ${dragging?'dragging':''}`} animate={{ scale: enabled && dragging ? 1.012 : 1, y: enabled && dragging ? -3 : 0 }} whileHover={enabled ? { y: -2 } : undefined} whileTap={enabled ? { scale: .985 } : undefined} transition={enabled ? { type: 'spring', stiffness: 340, damping: 26 } : { duration: 0 }} onClick={()=>fileInput.current?.click()} onDragOver={e=>{e.preventDefault();setDragging(true)}} onDragLeave={e=>{if(!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)))setDragging(false)}} onDrop={e=>{e.preventDefault();setDragging(false);pick(e.dataTransfer.files[0])}}>
+      <motion.button ref={uploadTarget} type="button" className={`upload-target ${dragging?'dragging':''}`} aria-describedby={missingInput === 'patch' ? recoveryHintId : undefined} animate={{ scale: enabled && dragging ? 1.012 : 1, y: enabled && dragging ? -3 : 0 }} whileHover={enabled ? { y: -2 } : undefined} whileTap={enabled ? { scale: .985 } : undefined} transition={enabled ? { type: 'spring', stiffness: 340, damping: 26 } : { duration: 0 }} onClick={()=>fileInput.current?.click()} onDragOver={e=>{e.preventDefault();setDragging(true)}} onDragLeave={e=>{if(!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)))setDragging(false)}} onDrop={e=>{e.preventDefault();setDragging(false);pick(e.dataTransfer.files[0])}}>
         {localUrl ? <motion.img key={localUrl} src={localUrl} alt={t('待提交的病理图像', 'Pathology image ready to submit')} initial={enabled ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: enabled ? .3 : 0 }}/> : <Upload size={23} strokeWidth={1.4}/>}
         <strong>{file ? t('更换输入图像', 'Replace input image') : t('选择或拖入病理图像', 'Choose or drop a pathology image')}</strong><span>PNG / JPEG · 1024 × 1024</span>
       </motion.button><input ref={fileInput} type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" className="sr-only" aria-label={t('上传 Patch 图像', 'Upload a patch image')} onChange={e=>pick(e.target.files?.[0])}/>
       {file && <motion.div key={`${file.name}-${file.size}-${file.lastModified}`} className="file-info" initial={enabled ? { opacity: 0, y: 5 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: enabled ? .25 : 0 }}><FileImage size={15}/><span title={file.name}>{file.name}</span><small>{formatBytes(file.size)}</small></motion.div>}
+      {missingInput === 'patch' && <p id={recoveryHintId} className="input-hint">{t(`请重新选择${recovery?.task.filename || '原始图像'}，然后重新提交。`, `Select ${recovery?.task.filename || 'the original image'} again, then submit the task.`)}</p>}
       <p className="input-hint">{t('上传原始病理 Patch，查看编码、重建与语义表征。', 'Upload an original pathology patch to explore encoding, reconstruction and semantic features.')}</p>
     </> : <>
-      <label className="field-label" htmlFor="manifest">{t('服务器清单路径', 'Server manifest path')}</label><textarea id="manifest" required value={manifest} onChange={e=>setManifest(e.target.value)} placeholder="/path/to/slide_manifest.csv" spellCheck={false} rows={4}/>
+      <label className="field-label" htmlFor="manifest">{t('服务器清单路径', 'Server manifest path')}</label><textarea ref={manifestInput} id="manifest" required aria-describedby={missingInput === 'wsi' ? recoveryHintId : undefined} value={manifest} onChange={e=>{setManifest(e.target.value);if(e.target.value.trim())setMissingInput(undefined)}} placeholder="/path/to/slide_manifest.csv" spellCheck={false} rows={4}/>
+      {missingInput === 'wsi' && <p id={recoveryHintId} className="input-hint">{t('请输入原始清单路径，然后重新提交。', 'Enter the original manifest path, then submit the task.')}</p>}
       <p className="input-hint">{t('支持 Patch 文件清单，或包含原始 WSI 路径与坐标的 CSV 清单。', 'Use a patch file list, or a manifest CSV containing the source WSI path and coordinates.')}</p>
       <details className="input-source-roots"><summary>{t('我的可用数据目录', 'My source directories')}</summary>{user?.allowed_roots?.length ? user.allowed_roots.map(root => <code key={root}>{root}</code>) : <p>{t('WSI 数据目录由管理员配置。', 'Ask your administrator to configure WSI source directories.')}</p>}<a href="#/account">{t('账户与数据保护', 'Account & data protection')}</a></details>
       {downstreamConfigured !== false && <><label className="field-label" htmlFor="patch-limit">{t('下游分析 Patch 上限', 'Patch limit for downstream analysis')}</label><Input id="patch-limit" type="number" min="0" step="1" required value={maxPatches} onChange={e=>setMaxPatches(e.target.value)}/><p className="input-hint">{t('均匀采样送入 TransMIL；0 表示全部。重建始终处理整个清单。', 'Patches are sampled evenly for TransMIL; 0 uses all patches. Reconstruction always processes the full manifest.')}</p></>}

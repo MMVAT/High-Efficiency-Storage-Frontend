@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { ServiceHealth } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { BookOpen, ChevronDown, Github, Home, Layers3, LogIn, LogOut, ScanLine, Settings2, UserRound, FlaskConical } from 'lucide-react'
 import { LiquidGlass } from './ui/liquid-glass'
@@ -6,12 +7,12 @@ import { useI18n } from '../lib/i18n'
 
 type SiteHeaderProps = {
   route: 'home' | 'patch' | 'wsi' | 'method' | 'spatial' | 'login' | 'account' | 'admin'
-  codecVersion?: number
-  service: 'online' | 'connecting' | 'retrying'
+  health?: ServiceHealth
+  reconnecting: boolean
 }
 
 /** One navigation shell for the landing page, both workbenches, and the method page. */
-export function SiteHeader({ route, service, codecVersion }: SiteHeaderProps) {
+export function SiteHeader({ route, health, reconnecting }: SiteHeaderProps) {
   const { t, language, setLanguage } = useI18n()
   const { user, loading, logout } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState('')
@@ -26,7 +27,17 @@ export function SiteHeader({ route, service, codecVersion }: SiteHeaderProps) {
     return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape) }
   }, [menuOpen])
   async function signOut() { setBusy(true); setError(''); try { await logout() } catch (error) { setError(error instanceof Error ? error.message : '') } finally { setBusy(false) } }
-  const serviceLabels = { online:t('计算服务在线','Compute service online'), connecting:t('连接计算服务','Connecting to compute service'), retrying:t('连接重试中','Reconnecting') }
+  const inference = health?.inference_status ?? (health?.model_loaded ? 'ready' : 'not_loaded')
+  const service = reconnecting ? 'retrying' : health?.ok ? inference : 'connecting'
+  const codecVersion = health?.architecture_version
+  const serviceLabels = {
+    not_loaded: t('服务在线 · 模型按需加载', 'Service online · Model loads on demand'),
+    ready: t('推理就绪', 'Inference ready'),
+    loading: t('模型加载中', 'Inference model loading'),
+    error: t('模型加载失败', 'Inference model unavailable'),
+    connecting: t('连接计算服务', 'Connecting to compute service'),
+    retrying: t('连接重试中', 'Reconnecting'),
+  }
   const workspaceActive = route === 'patch' || route === 'wsi'
   const serviceLabel = serviceLabels[service]
 

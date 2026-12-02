@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
-import OpenSeadragon from 'openseadragon'
+import type OpenSeadragon from 'openseadragon'
 import { Columns2, LoaderCircle, Maximize, Minimize, MoveHorizontal, RotateCcw, Scan, ZoomIn, ZoomOut } from 'lucide-react'
 import { appUrl, request, type Task } from '../lib/api'
 import { useI18n } from '../lib/i18n'
@@ -55,6 +55,8 @@ export function WsiDeepZoomViewer({ task, original, reconstruction, title, subti
   const { enabled: motionEnabled } = useWorkspaceMotion()
   const [metadata, setMetadata] = useState<{ id?: string; value?: Metadata; pending: boolean }>({ pending: false })
   const [retry, setRetry] = useState(0)
+  // undefined until the import resolves, null when the renderer could not be downloaded.
+  const [tileRenderer, setTileRenderer] = useState<typeof OpenSeadragon | null>()
   const [mode, setMode] = useState<Mode>('compare')
   const [split, setSplit] = useState(50)
   const [expanded, setExpanded] = useState(false)
@@ -82,7 +84,19 @@ export function WsiDeepZoomViewer({ task, original, reconstruction, title, subti
   const terminal = task?.status === 'completed' || task?.status === 'failed'
   const exportUrl = task?.results?.wsi_url
   const data = metadata.id === taskId ? metadata.value : undefined
-  const deep = Boolean(data && (nativeReady(data.sources.original) || nativeReady(data.sources.reconstruction)))
+  const hasNativeSource = Boolean(data && (nativeReady(data.sources.original) || nativeReady(data.sources.reconstruction)))
+  const deep = hasNativeSource && Boolean(tileRenderer)
+  useEffect(() => {
+    if (!hasNativeSource || tileRenderer !== undefined) return
+    let active = true
+    void import('openseadragon').then(module => {
+      if (active) setTileRenderer(() => module.default)
+    }).catch(() => {
+      if (active) setTileRenderer(null)
+    })
+    return () => { active = false }
+  }, [hasNativeSource, tileRenderer])
+
   const originalLayer = layerFor(data?.sources.original, original)
   const reconstructionLayer = layerFor(data?.sources.reconstruction, reconstruction)
   const actualMode: Mode = mode === 'compare' && originalLayer && reconstructionLayer ? 'compare'
@@ -152,8 +166,8 @@ export function WsiDeepZoomViewer({ task, original, reconstruction, title, subti
 
   useEffect(() => {
     const host = canvasRef.current
-    if (!deep || !host) return
-    const viewer = OpenSeadragon({ element: host, drawer: 'canvas', showNavigationControl: false, showNavigator: false,
+    if (!deep || !tileRenderer || !host) return
+    const viewer = tileRenderer({ element: host, drawer: 'canvas', showNavigationControl: false, showNavigator: false,
       showSequenceControl: false, showRotationControl: false, showFlipControl: false, tabIndex: -1,
       // Tissue tiles are opaque immediately; the viewport still animates. Tile
       // fading can leave a previously hidden OSD 5 layer with empty coverage.
@@ -189,9 +203,9 @@ export function WsiDeepZoomViewer({ task, original, reconstruction, title, subti
       visibility(second, currentMode !== 'original')
       if (first) {
         if (currentMode === 'compare') {
-          const point = viewer.viewport.pointFromPixel(new OpenSeadragon.Point(host.clientWidth * currentSplit / 100, 0), true)
+          const point = viewer.viewport.pointFromPixel(new tileRenderer.Point(host.clientWidth * currentSplit / 100, 0), true)
           const edge = clamp(first.viewportToImageCoordinates(point, true).x, 0, first.getContentSize().x)
-          first.setClip(new OpenSeadragon.Rect(0, 0, edge, first.getContentSize().y))
+          first.setClip(new tileRenderer.Rect(0, 0, edge, first.getContentSize().y))
         } else first.setClip(null)
       }
       const visibleLayers = currentMode === 'compare' ? [first, second] : [currentMode === 'original' ? first : second]
@@ -211,8 +225,8 @@ export function WsiDeepZoomViewer({ task, original, reconstruction, title, subti
         canZoomIn: zoom < viewer.viewport.getMaxZoom() * .999, canZoomOut: zoom > viewer.viewport.getMinZoom() * 1.001 })
       const overlay = selectionRef.current
       if (overlay && region) {
-        const a = viewer.viewport.pixelFromPoint(new OpenSeadragon.Point(region.x, region.y * ratio), true)
-        const b = viewer.viewport.pixelFromPoint(new OpenSeadragon.Point(region.x + region.width, (region.y + region.height) * ratio), true)
+        const a = viewer.viewport.pixelFromPoint(new tileRenderer.Point(region.x, region.y * ratio), true)
+        const b = viewer.viewport.pixelFromPoint(new tileRenderer.Point(region.x + region.width, (region.y + region.height) * ratio), true)
         Object.assign(overlay.style, { left: `${a.x}px`, top: `${a.y}px`, width: `${b.x - a.x}px`, height: `${b.y - a.y}px` })
       }
     }
@@ -257,11 +271,11 @@ export function WsiDeepZoomViewer({ task, original, reconstruction, title, subti
     }
     // The viewer belongs to the task. Progress, language and source upgrades only update its layers.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deep, taskId])
+  }, [deep, taskId, tileRenderer])
 
   useEffect(() => {
     const viewer = viewerRef.current
-    if (!viewer || !deep) return
+    if (!viewer || !deep || !tileRenderer) return
     const currentGeneration = ++generation.current
     let disposed = false
     const sourceLayers = { original: originalLayer, reconstruction: reconstructionLayer }
@@ -275,7 +289,7 @@ export function WsiDeepZoomViewer({ task, original, reconstruction, title, subti
       const key = `${layer.key}:${retry}`
       if (existing?.key === key) continue
       const source = layer.source
-      const tileSource = layer.native && source ? new OpenSeadragon.TileSource({
+      const tileSource = layer.native && source ? new tileRenderer.TileSource({
         width: source.width, height: source.height, tileSize: source.tile_size || 256, tileOverlap: 0,
         minLevel: 0, maxLevel: source.max_level ?? Math.ceil(Math.log2(Math.max(source.width!, source.height!))),
         getTileUrl: (level, x, y) => appUrl(source.url_template!.replace('{level}', String(level)).replace('{x}', String(x)).replace('{y}', String(y))),
@@ -299,7 +313,7 @@ export function WsiDeepZoomViewer({ task, original, reconstruction, title, subti
     return () => { disposed = true }
     // Stable signatures prevent reloading native layers during task polling.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deep, taskId, originalLayer?.key, reconstructionLayer?.key, retry])
+  }, [deep, taskId, tileRenderer, originalLayer?.key, reconstructionLayer?.key, retry])
 
   useEffect(() => {
     const viewer = viewerRef.current
@@ -327,14 +341,14 @@ export function WsiDeepZoomViewer({ task, original, reconstruction, title, subti
   const keyboard = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.target instanceof HTMLInputElement || event.target instanceof HTMLButtonElement) return
     const viewer = viewerRef.current
-    if (!viewer) return
+    if (!viewer || !tileRenderer) return
     if (['+', '=', '-', '0', 'Home', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) { event.preventDefault(); event.stopPropagation() }
     if (event.key === '+' || event.key === '=') changeZoom(1.5)
     else if (event.key === '-') changeZoom(1 / 1.5)
     else if (event.key === '0' || event.key === 'Home') home()
     else if (event.key === 'Enter') selectCenter()
     else if (event.key.startsWith('Arrow')) {
-      const delta = viewer.viewport.deltaPointsFromPixels(new OpenSeadragon.Point(event.key === 'ArrowLeft' ? -60 : event.key === 'ArrowRight' ? 60 : 0, event.key === 'ArrowUp' ? -60 : event.key === 'ArrowDown' ? 60 : 0))
+      const delta = viewer.viewport.deltaPointsFromPixels(new tileRenderer.Point(event.key === 'ArrowLeft' ? -60 : event.key === 'ArrowRight' ? 60 : 0, event.key === 'ArrowUp' ? -60 : event.key === 'ArrowDown' ? 60 : 0))
       viewer.viewport.panBy(delta, !motionEnabled); viewer.viewport.applyConstraints(!motionEnabled)
     }
   }
@@ -369,7 +383,15 @@ export function WsiDeepZoomViewer({ task, original, reconstruction, title, subti
   if (!deep) return <div className="wdz-fallback">
     <ArtifactViewer original={original} reconstruction={reconstruction} title={title} subtitle={subtitle} emptyLabel={emptyLabel}
       resetKey={taskId} onRegionSelect={onRegionSelect} selectedRegion={selectedRegion} selectionPending={selectionPending} />
-    {taskId && <div className="wdz-fallback-note" role="status"><span>{metadata.pending ? t('正在检查切片的多级分辨率图像…', 'Checking multi-resolution slide images…') : preparing ? t('正在准备高清图像，当前显示缩略预览', 'Preparing high-resolution images; showing thumbnail previews') + progressLabel : t('高清浏览暂不可用，当前显示缩略预览。', 'High-resolution viewing is currently unavailable; showing thumbnail previews.')}</span>{!metadata.pending && !preparing && <button type="button" onClick={() => setRetry(value => value + 1)}><RotateCcw size={12} />{t('重试高清浏览', 'Retry deep zoom')}</button>}</div>}
+    {taskId && <div className="wdz-fallback-note" role="status">
+      {hasNativeSource ? tileRenderer === null ? <>
+        <span>{t('高清查看器加载失败，仍可浏览缩略图。', 'The high-resolution viewer could not load. Thumbnail previews are available.')}</span>
+        <button type="button" onClick={() => window.location.reload()}><RotateCcw size={12} />{t('重新加载页面', 'Reload page')}</button>
+      </> : <span>{t('正在加载高清查看器…', 'Loading the high-resolution viewer…')}</span> : <>
+        <span>{metadata.pending ? t('正在检查切片的多级分辨率图像…', 'Checking multi-resolution slide images…') : preparing ? t('正在准备高清图像，当前显示缩略预览', 'Preparing high-resolution images; showing thumbnail previews') + progressLabel : t('高清浏览暂不可用，当前显示缩略预览。', 'High-resolution viewing is currently unavailable; showing thumbnail previews.')}</span>
+        {!metadata.pending && !preparing && <button type="button" onClick={() => setRetry(value => value + 1)}><RotateCcw size={12} />{t('重试高清浏览', 'Retry deep zoom')}</button>}
+      </>}
+    </div>}
   </div>
 
   const content = <div ref={rootRef} className={`artifact-viewer wsi-deepzoom-viewer${expanded ? ' wdz-expanded' : ''}`}

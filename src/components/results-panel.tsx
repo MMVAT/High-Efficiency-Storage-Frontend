@@ -2,6 +2,7 @@ import { useId, useState, type ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { ArrowDownToLine, ChartNoAxesCombined, ChevronDown, FileJson, Layers3, Sparkles } from 'lucide-react'
 import { type Task, appUrl, formatBytes, formatNumber } from '../lib/api'
+import { CopyText } from './copy-text'
 import { Button } from './ui/button'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from './ui/tabs'
 import { LiquidGlass } from './ui/liquid-glass'
@@ -37,6 +38,13 @@ function MetricValue({ value, digits, taskKey }: { value: unknown; digits: numbe
 
 function Empty({ children }: { children: ReactNode }) {
   return <p className="rp-empty">{children}</p>
+}
+
+function TaskTime({ value, label: timeLabel, language }: { value?: string | null; label: string; language: string }) {
+  if (!value) return null
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return null
+  return <div className="rp-time-row"><span>{timeLabel}</span>{' '}<time dateTime={value}>{date.toLocaleString(language === 'zh' ? 'zh-CN' : 'en-US')}</time></div>
 }
 
 function Quality({ metrics, isWsi, taskKey }: { metrics: Data; isWsi: boolean; taskKey: string }) {
@@ -150,7 +158,7 @@ function downloadsFor(task: Task | undefined, t: (zh: string, en: string) => str
   return downloads
 }
 
-export function ResultsPanel({ task }: { task?: Task }) {
+export function ResultsPanel({ task, serverUrl }: { task?: Task; serverUrl?: string }) {
   const { t, language } = useI18n()
   const { enabled } = useWorkspaceMotion()
   const [tab, setTab] = useState('analysis')
@@ -159,6 +167,11 @@ export function ResultsPanel({ task }: { task?: Task }) {
   const isWsi = task?.kind === 'wsi'
   const metrics = isWsi ? record(report.metrics) : report
   const downloads = downloadsFor(task, t)
+  const reportPath = isWsi ? task?.results?.report_url : downloads.find(item => item.report)?.url
+  const reportHref = reportPath ? appUrl(reportPath) : undefined
+  const reportLink = reportPath && reportHref
+    ? (serverUrl ? new URL(reportPath.replace(/^\/+/, ''), serverUrl) : new URL(reportHref, window.location.href)).href
+    : undefined
   return <aside className="rp-panel" aria-label={t('分析结果与文件', 'Analysis results and files')}>
     <div className="rp-panel-heading"><span className="rp-panel-icon"><ChartNoAxesCombined size={18} /></span><div><h2>{t('结果与洞察', 'Results & insights')}</h2><p>{t('随任务进度更新', 'Updates as the task progresses')}</p></div>{task?.status === 'completed' && <motion.span className="rp-complete" initial={enabled ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: enabled ? .3 : 0 }}>{t('已完成', 'Completed')}</motion.span>}</div>
     {!task && <div className="rp-intro">{t('选择或提交任务，在这里查看重建质量、存储与分析结果。', 'Select or submit a task to explore reconstruction quality, storage and analysis results.')}</div>}
@@ -178,7 +191,24 @@ export function ResultsPanel({ task }: { task?: Task }) {
       {downloads.length > 0 ? <div className="rp-downloads">{downloads.map((item, index) => <motion.div key={item.url} className="rp-download-entry" initial={enabled ? { opacity: 0, y: 6 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: enabled ? .32 : 0, delay: enabled ? index * .045 : 0 }}><Button variant="ghost" asChild className="rp-download"><a href={appUrl(item.url)} download><span className="rp-download-icon">{item.report ? <FileJson size={16} /> : <ArrowDownToLine size={16} />}</span><span className="rp-download-label">{item.name}</span><span className="rp-download-format">{item.detail}</span></a></Button></motion.div>)}</div> : <Empty>{t('文件生成后即可下载。', 'Files are available to download when generated.')}</Empty>}
     </Section>
       </TabsContent><TabsContent value="details"><Section title={t('技术详情', 'Technical details')} eyebrow={t('任务快照', 'TASK SNAPSHOT')}>
-        {task ? <><p className="rp-note">{t('任务 ID', 'Task ID')}</p><p className="rp-task-id">{task.id}</p>{task.created_at && <p className="rp-note">{t('创建于', 'Created')} {new Date(task.created_at).toLocaleString(language === 'zh' ? 'zh-CN' : 'en-US')}</p>}<p className="rp-note">{t('原始任务状态与文件路径；数值均来自当前任务。', 'Raw task status and file paths. All values come from the current task.')}</p><pre className="rp-json">{JSON.stringify(task, null, 2)}</pre></> : <Empty>{t('提交任务后可查看原始状态与产物路径。', 'Submit a task to inspect its raw status and output paths.')}</Empty>}
+        {task ? <>
+          <div className="rp-identity-row">
+            <div><span>{t('任务 ID', 'Task ID')}</span><p className="rp-task-id">{task.id}</p></div>
+            <CopyText className="rp-copy" text={task.id} label={t('复制任务 ID', 'Copy task ID')} />
+          </div>
+          <div className="rp-time-list">
+            <TaskTime value={task.created_at} label={t('创建于', 'Created')} language={language} />
+            <TaskTime value={task.updated_at} label={t('最近更新', 'Last updated')} language={language} />
+          </div>
+          {reportLink && <div className="rp-identity-row">
+            <div><span>{t('质量与存储报告', 'Quality and storage report')}</span>
+              <a className="rp-report-link" href={reportHref} title={reportLink} download>{reportHref}</a>
+            </div>
+            <CopyText className="rp-copy" text={reportLink} label={t('复制质量与存储报告链接', 'Copy quality and storage report link')} />
+          </div>}
+          <p className="rp-note">{t('原始任务状态与文件路径；数值均来自当前任务。', 'Raw task status and file paths. All values come from the current task.')}</p>
+          <pre className="rp-json">{JSON.stringify(task, null, 2)}</pre>
+        </> : <Empty>{t('提交任务后可查看原始状态与产物路径。', 'Submit a task to inspect its raw status and output paths.')}</Empty>}
       </Section></TabsContent></Tabs>
   </aside>
 }

@@ -134,6 +134,40 @@ async function assertViewportUnchanged(stage: Locator, before: Awaited<ReturnTyp
   }).toBeLessThan(.0001)
 }
 
+test('the tile renderer is downloaded only when a slide has a native image source', async ({ page, baseURL }) => {
+  const fixture = await mockDeepZoom(page, baseURL)
+  const metadataPath = `**/api/wsi/${WSI_ID}/deepzoom`
+  const unavailable = { available: false, status: 'unavailable' }
+  await page.route(metadataPath, route => route.fulfill({ json: {
+    task_id: WSI_ID, canvas: CANVAS, sources: { original: unavailable, reconstruction: unavailable },
+  } }))
+  const rendererScripts = () => fixture.requests.filter(({ path }) => /\/assets\/openseadragon[^/]*\.js$/.test(path))
+  await page.goto(`${PROXY}#/patch`)
+  await expect(page.locator('.input-form')).toBeVisible()
+  expect(rendererScripts()).toHaveLength(0)
+  await page.getByRole('tab', { name: 'WSI 任务', exact: true }).click()
+  const retry = page.getByRole('button', { name: '重试高清浏览' })
+  await expect(retry).toBeVisible()
+  expect(rendererScripts()).toHaveLength(0)
+  await page.unroute(metadataPath)
+  await retry.click()
+  await readyViewer(page)
+  expect(rendererScripts()).toHaveLength(1)
+  fixture.assertClean()
+})
+
+test('a tile renderer download error leaves the thumbnail and a page reload action available', async ({ page, baseURL }) => {
+  const fixture = await mockDeepZoom(page, baseURL)
+  await page.route(/\/assets\/openseadragon[^/]*\.js$/, route => route.abort('failed'), { times: 1 })
+  await page.goto(`${PROXY}#/wsi`)
+  const reload = page.getByRole('button', { name: '重新加载页面' })
+  await expect(reload).toBeVisible()
+  await expect(page.locator('.wdz-fallback .artifact-viewer')).toBeVisible()
+  await reload.click()
+  await readyViewer(page)
+  fixture.assertClean()
+})
+
 test('native pyramids request finer tiles on zoom and both source resolutions select the same canvas Patch', async ({ page, baseURL }) => {
   const fixture = await mockDeepZoom(page, baseURL)
   await page.goto(`${PROXY}#/wsi`)

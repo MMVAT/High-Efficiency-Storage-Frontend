@@ -4,8 +4,8 @@ import { join } from 'node:path'
 import { PROXY, mockWorkbench } from './workbench-fixture'
 
 type Box = { x: number; y: number; width: number; height: number }
-type Route = 'home' | 'patch' | 'wsi' | 'method'
-const routes: Route[] = ['home', 'patch', 'wsi', 'method']
+type Route = 'home' | 'patch' | 'wsi' | 'method' | 'spatial'
+const routes: Route[] = ['home', 'patch', 'wsi', 'method', 'spatial']
 const regionSelectors = ['.site-header', '.site-brand', '.site-nav', '.site-utilities']
 
 async function headerLayout(page: Page, width: number) {
@@ -41,6 +41,7 @@ async function readyRoute(page: Page, route: Route) {
     await expect.poll(() => page.locator('.liquid-wsi-fallback').evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 100)).toBe(true)
   }
   else if (route === 'method') await expect(page.getByRole('heading', { name: /让病理图像更轻/ })).toBeVisible()
+  else if (route === 'spatial') await expect(page.getByRole('heading', { name: '把蛋白表达放回组织空间。' })).toBeVisible()
   else await expect(page.getByRole('tab', { name: route === 'patch' ? 'Patch 实验' : 'WSI 任务', exact: true })).toHaveAttribute('aria-selected', 'true')
   await page.evaluate(() => document.fonts.ready)
 }
@@ -57,17 +58,18 @@ for (const width of [360, 761, 768, 1440]) {
       if (route === 'patch') await page.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '工作台', exact: true }).click()
       else if (route === 'wsi') await page.getByRole('tab', { name: 'WSI 任务', exact: true }).click()
       else if (route === 'method') await page.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '方法介绍', exact: true }).click()
+      else if (route === 'spatial') await page.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '空间蛋白', exact: true }).click()
       await expect(page).toHaveURL(new RegExp(`${PROXY}#/${route === 'home' ? '' : route}$`))
       await readyRoute(page, route)
       await expect(page.getByRole('banner')).toHaveCount(1)
       const nav = page.getByRole('navigation', { name: '主导航' })
       await expect(nav).toHaveCount(1)
-      await expect(nav.getByRole('link')).toHaveText(['首页', '工作台', '方法介绍'])
+      await expect(nav.getByRole('link')).toHaveText(['首页', '工作台', '方法介绍', '空间蛋白'])
       await expect(nav.locator('[aria-current="page"]')).toHaveCount(1)
-      await expect(nav.getByRole('link', { name: route === 'home' ? '首页' : route === 'method' ? '方法介绍' : '工作台', exact: true })).toHaveAttribute('aria-current', 'page')
-      await expect(page.locator('.site-service')).toHaveAttribute('aria-label', '计算服务在线')
+      await expect(nav.getByRole('link', { name: route === 'home' ? '首页' : route === 'method' ? '方法介绍' : route === 'spatial' ? '空间蛋白' : '工作台', exact: true })).toHaveAttribute('aria-current', 'page')
+      await expect(page.locator('.site-service')).toHaveAttribute('aria-label', '推理就绪')
       await expect(page.locator('.site-github')).toHaveAttribute('target', '_blank')
-      await expect(page.locator('.site-github')).toHaveAttribute('href', 'https://github.com/Tan-YiLong/High-Efficiency-Storage')
+      await expect(page.locator('.site-github')).toHaveAttribute('href', 'https://github.com/MMVAT/High-Efficiency-Storage-Frontend')
       const layout = await headerLayout(page, width)
       // The homepage owns the language control; the three application routes
       // keep their identical header layout. Header bounds remain shared by all.

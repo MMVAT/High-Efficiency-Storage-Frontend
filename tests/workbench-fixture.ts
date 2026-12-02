@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import type { Task } from '../src/lib/api'
+import type { ServiceHealth, Task } from '../src/lib/api'
 
 export const PROXY = '/proxy/8765/'
 export const PATCH_ID = 'aaaaaaaaaaaaaaaaaaaaaaaa'
@@ -37,7 +37,7 @@ export function wsiTask(overrides: Partial<Task> = {}): Task {
 }
 
 /** Emulate the IDE's prefix-stripping proxy while serving the actual compiled app. */
-export async function mockWorkbench(page: Page, baseURL: string | undefined, initialTasks: Task[] = []) {
+export async function mockWorkbench(page: Page, baseURL: string | undefined, initialTasks: Task[] = [], healthOverrides: Partial<ServiceHealth> = {}) {
   const upstream = new URL(baseURL || 'http://127.0.0.1:4173/')
   if (!upstream.pathname.endsWith('/')) upstream.pathname += '/'
   const tasks = new Map(initialTasks.map(task => [task.id, task]))
@@ -61,6 +61,9 @@ export async function mockWorkbench(page: Page, baseURL: string | undefined, ini
     if (relative === 'api/auth/session') return json({user:{id:'test-researcher',username:'researcher',display_name:'研究账户',role:'user',active:true,must_change_password:false,key_id:'test-key-id',created_at:'2026-09-28T00:00:00Z',allowed_roots:[]},csrf_token:'fixture-csrf-token'})
     if (relative === 'health') return json({
       ok: true,
+      schema_version: 1,
+      service_status: 'online',
+      inference_status: 'ready',
       model_loaded: true,
       architecture_version: 20,
       modules: {
@@ -74,6 +77,7 @@ export async function mockWorkbench(page: Page, baseURL: string | undefined, ini
           message: '空间蛋白能力已登记，等待实验平台和模型接入。',
         },
       },
+      ...healthOverrides,
     })
     if (relative === 'api/tasks') return json({ tasks: [...tasks.values()] })
     // All API requests are intercepted, including incorrectly unprefixed requests.

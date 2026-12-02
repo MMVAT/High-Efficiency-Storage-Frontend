@@ -12,6 +12,9 @@ export type SpatialProteomicsCapability = {
 }
 export type ServiceHealth = {
   ok: boolean
+  schema_version?: number
+  service_status?: string
+  inference_status?: 'not_loaded' | 'loading' | 'ready' | 'error'
   model_loaded: boolean
   architecture_version?: number
   downstream_configured?: boolean
@@ -21,6 +24,7 @@ export type Task = {
   architecture_version?: number; id: string; kind: Kind; status: 'queued' | 'running' | 'completed' | 'failed'; stage: string
   message?: string; progress?: number; processed?: number; total?: number; elapsed_seconds?: number; stage_elapsed_seconds?: number
   filename?: string; manifest?: string; slide_id?: string; created_at?: string | null; updated_at?: string | null
+  source_manifest?: string | null; max_downstream_patches?: number | null
   artifacts: Record<string, string>; metrics?: any; feature?: any; results?: Record<string, string> | null
   downstream?: any; error?: string | null; url_root?: string; preview_version?: number
   owner_id?: string; protection?: {version?: number; key_id?: string; protected?: boolean; status?: string; [key: string]: unknown}
