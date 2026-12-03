@@ -85,13 +85,12 @@
 .rp-feature-stats > div { padding: 9px 10px; background: #f2ecf67d; border: 1px solid #fff; border-radius: 10px; min-width: 0; }
 .rp-feature-stats dt { font-size: 12px; color: var(--rp-muted); line-height: 1.6; }
 .rp-feature-stats dd { margin: 3px 0 0; color: #695274; font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.rp-details { margin-top: 15px; border-top: 1px solid var(--rp-border); }
-.rp-details > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; padding: 13px 0 0; font-size: 13px; color: #645470; list-style: none; }
-.rp-details > summary::-webkit-details-marker { display: none; }
-.rp-details > summary:focus-visible { outline: 2px solid #aa8bb8; outline-offset: 4px; border-radius: 3px; }
-.rp-details > summary svg { transition: transform .2s ease; }
-.rp-details[open] > summary svg { transform: rotate(180deg); }
-.rp-router { padding-top: 15px; }
+.rp-json-details { margin-top: 15px; border-top: 1px solid var(--rp-border); }
+.rp-json-details > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; padding: 13px 0 0; font-size: 13px; color: #645470; list-style: none; }
+.rp-json-details > summary::-webkit-details-marker { display: none; }
+.rp-json-details > summary:focus-visible { outline: 2px solid #aa8bb8; outline-offset: 4px; border-radius: 3px; }
+.rp-json-details > summary svg { transition: transform .2s ease; }
+.rp-json-details[open] > summary svg { transform: rotate(180deg); }
 .rp-probability + .rp-probability { margin-top: 13px; }
 .rp-probability > div:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 7px; font-size: 12px; margin-bottom: 6px; line-height: 1.5; }
 .rp-probability > div:first-child > span { color: #645470; overflow-wrap: anywhere; min-width: 0; }
@@ -116,20 +115,20 @@
 .rp-download-icon { width: 28px; height: 32px; border-radius: 9px; background: #efe8f4; display: grid; place-items: center; flex-shrink: 0; color: #645470; }
 .rp-download-label { min-width: 0; flex: 1; text-align: left; font-size: 14px; line-height: 1.6; }
 .rp-download-format { max-width: 45%; overflow-wrap: anywhere; padding: 1px 5px; border: 1px solid #d8c8df; border-radius: 5px; background: #f6f0f8; color: var(--rp-muted); font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .01em; text-align: right; }
-.rp-task-id { font: 12px/1.9 ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; color: var(--rp-muted); }
-.rp-identity-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--rp-border); }
-.rp-identity-row > div { min-width: 0; }
-.rp-identity-row > div > span { display: block; color: var(--rp-muted); font-size: 12px; line-height: 1.6; }
-.rp-report-link { display: block; max-width: 100%; margin-top: 2px; overflow-wrap: anywhere; color: #645470; font: 12px/1.7 ui-monospace, SFMono-Regular, Consolas, monospace; text-decoration: underline; text-decoration-color: #cbb8d4; text-underline-offset: 2px; }
-.rp-report-link:hover { color: #5e4270; }
-.rp-copy { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; min-height: 30px; padding: 5px 8px; border: 1px solid #e5d9e9; border-radius: 8px; background: #fff9; color: #645470; font-size: 13px; cursor: pointer; }
+.rp-meta-card { min-width: 0; padding: 10px; border: 1px solid var(--rp-border); border-radius: 12px; }
+.rp-identity-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; color: var(--rp-muted); font-size: 12px; }
+.rp-task-id, .rp-report-link { display: block; box-sizing: border-box; width: 100%; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 8px 10px; border-radius: 9px; border: 1px solid #e7deee; background: #f8f4fc; color: #645470; font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.rp-report-link { text-decoration: underline; text-decoration-color: #cbb8d4; text-underline-offset: 2px; }
+.rp-report-link:hover { color: #5e4270; background: #f1eaf6; }
+.rp-report-link:focus-visible { outline: 2px solid #aa8bb8; outline-offset: 2px; }
+.rp-copy { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; min-height: 30px; padding: 5px 8px; border: 1px solid #e5d9e9; border-radius: 8px; background: #fff9; color: #645470; font-size: 13px; cursor: pointer; }
 .rp-copy:hover { background: #fff; }
 .rp-copy:focus-visible { outline: 2px solid #aa8bb8; outline-offset: 2px; }
-.rp-time-list { display: grid; gap: 7px; padding: 12px 0; border-bottom: 1px solid var(--rp-border); }
+.rp-time-list { display: grid; gap: 7px; margin: 10px 0; padding: 9px 11px; background: #f8f6fa; border-radius: 9px; }
 .rp-time-row { display: flex; align-items: baseline; justify-content: space-between; gap: 9px; font-size: 12px; line-height: 1.6; }
 .rp-time-row > span { color: var(--rp-muted); }
 .rp-time-row time { color: #685373; font-variant-numeric: tabular-nums; text-align: right; }
-.rp-json { max-width: 100%; overflow: auto; max-height: 540px; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.8 ui-monospace, SFMono-Regular, Consolas, monospace; padding: 12px; background: #f3edf7; border: 1px solid #fff; border-radius: 12px; margin-top: 13px; color: var(--rp-muted); scrollbar-width: thin; scrollbar-color: #c6b4cf transparent; }
+.rp-json { max-width: 100%; overflow: auto; max-height: 24rem; white-space: pre; font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; padding: 12px; background: #f3edf7; border: 1px solid #fff; border-radius: 12px; margin-top: 13px; color: var(--rp-muted); scrollbar-width: thin; scrollbar-color: #c6b4cf transparent; }
 @keyframes rp-reveal { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 .workspace-mode[data-workspace-motion=playing] .rp-tabs [role=tabpanel] { animation: rp-reveal .24s ease-out; }
 .workspace-mode[data-workspace-motion=playing] .rp-storage-track > span,

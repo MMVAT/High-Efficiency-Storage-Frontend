@@ -19,6 +19,13 @@ test('details expose task timestamps and copyable report identity', async ({ pag
   await expect(page.getByText(`${PROXY}result/${WSI_ID}/metrics.json`, { exact: true })).toBeVisible()
   await page.getByRole('button', {name: '复制质量与存储报告链接'}).click()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(new URL(`${PROXY}result/${WSI_ID}/metrics.json`, page.url()).href)
+  const reportBox = await page.locator('.rp-report-link').boundingBox()
+  expect(reportBox?.height).toBeLessThan(48)
+  const snapshot = page.locator('.rp-json-details')
+  await expect(snapshot.locator('.rp-json')).toBeHidden()
+  await snapshot.locator('summary').click()
+  await expect(snapshot.locator('.rp-json')).toBeVisible()
+  await expect(snapshot.locator('.rp-json')).toContainText(WSI_ID)
   fixture.assertClean()
 })
 

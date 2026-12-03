@@ -104,13 +104,11 @@ function Storage({ measurement, isWsi, taskKey, protectedTask }: { measurement: 
   </Section>
 }
 
-function Feature({ task, metrics }: { task?: Task; metrics: Data }) {
+function Feature({ task }: { task?: Task }) {
   const { t } = useI18n()
   const feature = record(task?.feature)
   const shape = Array.isArray(feature.shape) && feature.shape.every(nonnegative) ? feature.shape as number[] : []
   const dimension = shape.length > 0 ? shape[shape.length - 1] : undefined
-  const router = record(metrics.router)
-  const weights = Object.entries(record(router.mean_weights)).filter((entry): entry is [string, number] => nonnegative(entry[1]))
   return <Section title={t('语义表征', 'Semantic representation')} eyebrow={t('表征', 'REPRESENTATION')} order={2}>
     {shape.length ? <>
       <div className="rp-feature-summary"><span className="rp-feature-icon"><Layers3 size={17} /></span><div><strong>{formatNumber(dimension, 0)}<small>{t('维语义特征', 'D semantic features')}</small></strong><span>{shape.join(' × ')} · {label(feature.dtype) || t('数值向量', 'Numeric vector')}</span></div></div>
@@ -122,10 +120,6 @@ function Feature({ task, metrics }: { task?: Task; metrics: Data }) {
       </dl>
       <p className="rp-note">{task?.architecture_version === 20 ? t('共享 CONCH 学生编码器在量化前提取的 CLS 特征。', 'CLS extracted by the shared CONCH student before quantization.') : task?.protection?.feature_source === 'moe_precompact' ? t('压缩前提取并经均值池化的独立 MoE 特征，预览展示数值分布。', 'Independent MoE features extracted before compression and mean pooled. The preview visualizes numeric values.') : t('由量化 Latent 经语义头与均值池化生成。Latent / Feature 预览为数值可视化，不代表空间分布或注意力。', 'Generated from quantized Latent through a semantic head and mean pooling. Latent / Feature previews visualize numeric values, not spatial distributions or attention.')}</p>
     </> : <Empty>{t('语义特征生成后展示维度、分布统计与下载入口。', 'Dimensions, distribution statistics and downloads appear when semantic features are ready.')}</Empty>}
-    {weights.length > 0 && <details className="rp-details"><summary>{t('MoE 专家路由', 'MoE expert routing')} <ChevronDown size={14} /></summary><div className="rp-router">
-      {weights.map(([name, value]) => <div className="rp-probability" key={name}><div><span title={name}>{name}</span><strong>{formatNumber(value * 100, 1)}%</strong></div><div className="rp-probability-track"><span style={{ width: percentWidth(value * 100) }} /></div></div>)}
-      <p className="rp-note">{t('当前 Patch 的平均路由权重，不代表生物学分类概率。', 'Mean routing weights for the current patch; these are not biological class probabilities.')}</p>
-    </div></details>}
   </Section>
 }
 
@@ -210,29 +204,37 @@ export function ResultsPanel({ task, serverUrl }: { task?: Task; serverUrl?: str
       <TabsContent value="analysis">
     <Quality metrics={metrics} isWsi={isWsi} taskKey={task?.id || 'empty'} />
     <Storage measurement={measurement} isWsi={isWsi} taskKey={task?.id || 'empty'} protectedTask={protectedTask} />
-    {isWsi ? <Downstream task={task} report={report} /> : <Feature task={task} metrics={metrics} />}
+    {isWsi ? <Downstream task={task} report={report} /> : <Feature task={task} />}
       </TabsContent><TabsContent value="files">
     <Section title={t('导出文件', 'Export files')} eyebrow={downloads.length ? t(`${downloads.length} 项已就绪`, `${downloads.length} READY`) : t('导出', 'EXPORT')}>
       {downloads.length > 0 ? <div className="rp-downloads">{downloads.map((item, index) => <motion.div key={item.url} className="rp-download-entry" initial={enabled ? { opacity: 0, y: 6 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: enabled ? .32 : 0, delay: enabled ? index * .045 : 0 }}><Button variant="ghost" asChild className="rp-download"><a href={appUrl(item.url)} download><span className="rp-download-icon">{item.report ? <FileJson size={16} /> : <ArrowDownToLine size={16} />}</span><span className="rp-download-label">{item.name}</span><span className="rp-download-format">{item.detail}</span></a></Button></motion.div>)}</div> : <Empty>{t('文件生成后即可下载。', 'Files are available to download when generated.')}</Empty>}
     </Section>
       </TabsContent><TabsContent value="details"><Section title={t('技术详情', 'Technical details')} eyebrow={t('任务快照', 'TASK SNAPSHOT')}>
         {task ? <>
-          <div className="rp-identity-row">
-            <div><span>{t('任务 ID', 'Task ID')}</span><p className="rp-task-id">{task.id}</p></div>
-            <CopyText className="rp-copy" text={task.id} label={t('复制任务 ID', 'Copy task ID')} />
+          <div className="rp-meta-card">
+            <div className="rp-identity-row">
+              <span>{t('任务 ID', 'Task ID')}</span>
+              <CopyText compact className="rp-copy" text={task.id} label={t('复制任务 ID', 'Copy task ID')} />
+            </div>
+            <p className="rp-task-id" title={task.id}>{task.id}</p>
           </div>
           <div className="rp-time-list">
             <TaskTime value={task.created_at} label={t('创建于', 'Created')} language={language} />
             <TaskTime value={task.updated_at} label={t('最近更新', 'Last updated')} language={language} />
           </div>
-          {reportLink && <div className="rp-identity-row">
-            <div><span>{t('质量与存储报告', 'Quality and storage report')}</span>
-              <a className="rp-report-link" href={reportHref} title={reportLink} download>{reportHref}</a>
+          {reportLink && <div className="rp-meta-card">
+            <div className="rp-identity-row">
+              <span>{t('质量与存储报告', 'Quality and storage report')}</span>
+              <CopyText compact className="rp-copy" text={reportLink} label={t('复制质量与存储报告链接', 'Copy quality and storage report link')} />
             </div>
-            <CopyText className="rp-copy" text={reportLink} label={t('复制质量与存储报告链接', 'Copy quality and storage report link')} />
+            <a className="rp-report-link" href={reportHref} title={reportLink} download>{reportHref}</a>
           </div>}
-          <p className="rp-note">{t('原始任务状态与文件路径；数值均来自当前任务。', 'Raw task status and file paths. All values come from the current task.')}</p>
-          <pre className="rp-json">{JSON.stringify(task, null, 2)}</pre>
+          <details className="rp-json-details">
+            <summary>{t('原始任务快照 · JSON', 'Raw task snapshot · JSON')} <ChevronDown size={14} aria-hidden="true" /></summary>
+            <p className="rp-note">{t('原始任务状态与文件路径；数值均来自当前任务。', 'Raw task status and file paths. All values come from the current task.')}</p>
+            <CopyText compact className="rp-copy" text={JSON.stringify(task, null, 2)} label={t('复制 JSON', 'Copy JSON')} />
+            <pre className="rp-json">{JSON.stringify(task, null, 2)}</pre>
+          </details>
         </> : <Empty>{t('提交任务后可查看原始状态与产物路径。', 'Submit a task to inspect its raw status and output paths.')}</Empty>}
       </Section></TabsContent></Tabs>
   </aside>
