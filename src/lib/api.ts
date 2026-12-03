@@ -98,12 +98,16 @@ export async function request<T>(path: string, init?: RequestInit, timeoutMs = 2
       if (typeof init.body === 'string') headers.set('Content-Type', 'application/json')
     }
     const response = await fetch(appUrl(path), {cache: 'no-store', credentials: 'same-origin', ...init, headers, signal:controller.signal})
+    if (response.status === 204) return undefined as T
     let payload: any
-    try { payload = await response.json() } catch { throw new Error(translate(`服务响应异常（HTTP ${response.status}），请检查连接。`, `Invalid server response (HTTP ${response.status}). Check your connection.`)) }
+    try { payload = await response.json() } catch {
+      if (response.ok) throw new Error(translate(`服务响应异常（HTTP ${response.status}），请检查连接。`, `Invalid server response (HTTP ${response.status}). Check your connection.`))
+      payload = {}
+    }
     if (!response.ok) {
       if (response.status === 401 && requestToken === csrfToken && path !== 'api/auth/login' && path !== 'api/auth/session') window.dispatchEvent(new Event('histocodec:auth-required'))
-      if (response.status === 403 && requestToken === csrfToken && payload.code === 'password_change_required') window.location.hash = '/account'
-      throw new ApiError(apiErrorMessage(payload.code, typeof payload.error === 'string' ? payload.error : `HTTP ${response.status}`), response.status, payload.code)
+      if (response.status === 403 && requestToken === csrfToken && payload?.code === 'password_change_required') window.location.hash = '/account'
+      throw new ApiError(apiErrorMessage(payload?.code, typeof payload?.error === 'string' ? payload.error : `HTTP ${response.status}`), response.status, payload?.code)
     }
     return payload as T
   } finally { clearTimeout(timer); init?.signal?.removeEventListener('abort', abort) }

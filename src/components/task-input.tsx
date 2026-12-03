@@ -1,10 +1,10 @@
 import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
-import { Upload, Play, FileImage, FileSpreadsheet, Plus, LoaderCircle } from 'lucide-react'
+import { Upload, Play, FileImage, FileSpreadsheet, Plus, Trash2, LoaderCircle } from 'lucide-react'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { LiquidGlass } from './ui/liquid-glass'
-import { request, formatBytes, taskName, duration, type Kind, type Task } from '../lib/api'
+import { request, isActive, formatBytes, taskName, duration, type Kind, type Task } from '../lib/api'
 import { StatusBadge } from './pipeline'
 import { useWorkspaceMotion } from './workspace-motion'
 import { useAuth } from '../lib/auth'
@@ -126,12 +126,26 @@ export function TaskInput({kind, onSubmitted, onPreview, downstreamConfigured, r
     <p className="input-footnote">Codec <span>·</span> {t('密钥保护', 'Key protection')}</p>
   </form>
 }
-export function TaskList({kind,tasks,selected,onSelect,onNew,loading}: {kind:Kind;tasks:Task[];selected?:string;onSelect:(id:string)=>void;onNew:()=>void;loading:boolean}) {
+export function TaskList({kind,tasks,selected,onSelect,onNew,loading,onRemove,hiddenCount,onRestoreHidden}: {kind:Kind;tasks:Task[];selected?:string;onSelect:(id:string)=>void;onNew:()=>void;loading:boolean;onRemove:(task:Task)=>Promise<'deleted'|'hidden'>;hiddenCount:number;onRestoreHidden:()=>void}) {
   const { t } = useI18n()
   const { enabled } = useWorkspaceMotion()
   const listId = useId()
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('all')
+  const [confirmingId, setConfirmingId] = useState<string>()
+  const [deletingId, setDeletingId] = useState<string>()
+  const [feedback, setFeedback] = useState<'deleted' | 'hidden'>()
+  const [error, setError] = useState('')
+  const trigger = useRef<HTMLButtonElement | null>(null)
+  function cancel() { setConfirmingId(undefined); trigger.current?.focus() }
+  async function remove(task: Task) {
+    if (deletingId || isActive(task)) return
+    setDeletingId(task.id)
+    setError('')
+    try { setFeedback(await onRemove(task)); setConfirmingId(undefined) }
+    catch (reason) { setError(reason instanceof Error ? reason.message : t('删除失败。', 'Deletion failed.')) }
+    finally { setDeletingId(undefined) }
+  }
   const list = tasks.filter(task => task.kind === kind)
   const showFilters = list.length >= 5
   const term = query.trim().toLowerCase()
@@ -146,11 +160,20 @@ export function TaskList({kind,tasks,selected,onSelect,onNew,loading}: {kind:Kin
       <div className="task-filter-status" role="group" aria-label={t('任务状态', 'Task status')}>{[['all', t('全部', 'All')], ['active', t('进行中', 'Active')], ['completed', t('已完成', 'Done')], ['failed', t('失败', 'Failed')]].map(([value, name]) => <button key={value} type="button" aria-pressed={status === value} onClick={() => setStatus(value)}>{name}</button>)}</div>
     </div>}
     {showFilters && visible.length === 0 && <p className="list-empty">{t('没有匹配的任务。', 'No matching tasks.')} <button type="button" onClick={clearFilters}>{t('重置筛选', 'Clear filters')}</button></p>}
-    <LayoutGroup id={listId}><motion.div className="task-list-items" layoutScroll><AnimatePresence initial={false}>{visible.map(task=><motion.button type="button" key={task.id} className={`task-item ${selected===task.id?'selected':''}`} layout={enabled ? 'position' : false} initial={enabled ? { opacity: 0, y: 10 } : false} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: enabled ? .12 : 0 } }} transition={{ duration: enabled ? .28 : 0, ease: [.22, 1, .36, 1] }} whileTap={enabled ? { scale: .985 } : undefined} onClick={()=>onSelect(task.id)} aria-pressed={selected===task.id}>
+    <LayoutGroup id={listId}><motion.div className="task-list-items" layoutScroll><AnimatePresence initial={false}>{visible.map(task=>{
+      const active = isActive(task)
+      return <motion.div key={task.id} className={`task-item-row ${confirmingId === task.id ? 'is-confirming' : ''}`} onKeyDown={event=>{if (event.key === 'Escape' && confirmingId === task.id) {event.stopPropagation(); cancel()}}} layout={enabled ? 'position' : false} initial={enabled ? { opacity: 0, y: 10 } : false} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: enabled ? .12 : 0 } }} transition={{ duration: enabled ? .28 : 0, ease: [.22, 1, .36, 1] }}>
+      <button type="button" className={`task-item ${selected === task.id ? 'selected' : ''}`} onClick={()=>onSelect(task.id)} aria-pressed={selected===task.id}>
       {selected===task.id && <motion.span className="task-selection-surface" aria-hidden="true" layoutId={enabled ? `task-selection-${kind}` : undefined} transition={enabled ? { type: 'spring', stiffness: 360, damping: 32 } : { duration: 0 }}/>}
       <span className="task-item-top">{kind==='patch'?<FileImage size={15}/>:<FileSpreadsheet size={15}/>}<strong title={taskName(task)}>{taskName(task)}</strong></span><span className="task-item-bottom"><StatusBadge task={task}/><small>{kind==='wsi'?`${task.processed||0}/${task.total||'—'}`:duration(task.elapsed_seconds)}</small></span>
-    </motion.button>)}</AnimatePresence></motion.div></LayoutGroup>
+      </button>
+      <button type="button" className="task-delete-button" aria-label={t('删除记录', 'Delete record')} title={active ? t('进行中的任务暂不可删除', 'Active tasks cannot be deleted') : t(`删除 ${taskName(task)}`, `Delete ${taskName(task)}`)} disabled={active || deletingId === task.id} onClick={event=>{trigger.current = event.currentTarget; setConfirmingId(task.id); setFeedback(undefined); setError('')}}><Trash2 size={13}/></button>
+      {confirmingId === task.id && <div className="task-delete-confirm"><span>{t('删除此记录？', 'Delete record?')}</span><button type="button" disabled={!!deletingId || active} onClick={()=>void remove(task)}>{t('确认删除', 'Delete')}</button><button type="button" onClick={cancel}>{t('取消', 'Cancel')}</button></div>}
+    </motion.div>})}</AnimatePresence></motion.div></LayoutGroup>
     {!list.length && <p className="list-empty">{loading?t('正在读取任务…', 'Loading tasks…'):t('还没有任务。提交输入后，实验记录会保留在这里。', 'No tasks yet. Submit an input to keep experiment records here.')}</p>}
+    {feedback && <p className="task-list-feedback" role="status">{feedback === 'deleted' ? t('已删除记录。', 'Record deleted.') : t('已从列表隐藏，可随时恢复。', 'Hidden from list. Restore anytime.')}</p>}
+    {error && <p className="inline-error" role="alert">{error}</p>}
     {!!list.length && <p className="list-note">{t('我的最近 50 条任务 · 自动保存', 'My latest 50 tasks · Saved automatically')}</p>}
+    {hiddenCount > 0 && <div className="task-hidden-bar"><span>{t(`已隐藏 ${hiddenCount} 条记录`, `${hiddenCount} hidden`)}</span><button type="button" className="task-restore-button" onClick={()=>{onRestoreHidden(); setFeedback(undefined)}}>{t('恢复显示', 'Restore')}</button></div>}
   </section>
 }

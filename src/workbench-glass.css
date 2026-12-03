@@ -71,6 +71,19 @@
 .workspace-mode .task-list>.panel-heading>button { width: 28px; height: 28px; color: #645470; border-radius: 8px; }
 .workspace-mode .task-list-items { max-height: 365px; margin-top: 11px; padding: 2px; scrollbar-width: thin; scrollbar-color: #dbcae4 transparent; }
 .workspace-mode .task-item { padding: 13px 10px; border-radius: 13px; margin: 5px 0; transition: background .2s, border-color .2s, box-shadow .2s; }
+.task-item-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 3px; }
+.task-delete-button { display: grid; place-items: center; width: 28px; height: 32px; background: transparent; border: 0; border-radius: 8px; color: #865963; opacity: 0; }
+.task-item-row:hover .task-delete-button, .task-item-row:focus-within .task-delete-button, .task-item-row.is-confirming .task-delete-button { opacity: 1; }
+.task-delete-button:not(:disabled):hover { background: #f8e9ee; }
+.task-delete-button:disabled { color: #9c909c; cursor: not-allowed; }
+@media (hover: none) { .task-delete-button { opacity: .8; width: 36px; height: 40px; } }
+.task-delete-confirm, .task-hidden-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; border-radius: 9px; font-size: 12px; }
+.task-delete-confirm { grid-column: 1 / -1; background: #faf0f2; }
+.task-delete-confirm span, .task-hidden-bar span { margin-right: auto; }
+.task-delete-confirm button, .task-restore-button { padding: 4px 8px; border: 0; border-radius: 6px; color: #645470; background: white; }
+.task-delete-confirm button:first-of-type { color: #8c3147; }
+.task-hidden-bar { margin-top: 8px; background: #f6f1f8; }
+.task-list-feedback { margin: 8px 0; color: #645470; font-size: 12px; }
 .workspace-mode .task-item:hover { background: #f7f1fa; }
 .workspace-mode .task-item.selected { border-color: #c7b2d2; background: linear-gradient(125deg, #fff, #f2eaf8cc); box-shadow: inset 3px 0 #785488, inset 0 1px #fff, 0 4px 10px #71548418; }
 .workspace-mode .task-item-top { color: #645470; gap: 8px; }
